@@ -9,6 +9,8 @@ import { mountDiorama } from './scenes/diorama.js';
 import { mountBench, envelopeStep, letterStep, inspectStep, testStep, stampStep, packageStep, paymentStep } from './scenes/bench.js';
 import { openJournal, openResearch } from './scenes/journal.js';
 import { openSettings } from './scenes/settings.js';
+import { chooseDesk, masterLetter } from './scenes/chooser.js';
+import { deskById } from './desks.js';
 import { watchSVG } from './art/watch.js';
 import { toolSVG } from './art/tools.js';
 
@@ -38,16 +40,24 @@ const ticketNo = () => state.jobIndex + 1;
 const doneJob = () => { const j = currentJob(state); return { ...j, watch: finishedWatch(j, state) }; };
 const modeFor = s => (isFinished(s) ? 'rest' : s.loopStep === 'envelope' ? 'envelope' : 'resume');
 
-const dio = mountDiorama(stage, {
-  desk: () => work(),
-  journal: () => !busy && openJournal(stage, state),
-  research: () => !busy && openResearch(stage, currentJob(state)),
-  clock: () => !busy && openSettings(stage, { get: () => state, set: s => { state = s; save(); } }),
-});
-let bench = mountBench(stage, { onLeave: () => leave() });
+let dio, bench;
+async function boot() {
+  if (!state.desk) {
+    const desk = await chooseDesk(stage);
+    state = { ...state, desk: desk.id }; save();
+    await masterLetter(stage, desk);
+  }
+  dio = mountDiorama(stage, {
+    desk: () => work(),
+    journal: () => !busy && openJournal(stage, state),
+    research: () => !busy && openResearch(stage, currentJob(state)),
+    clock: () => !busy && openSettings(stage, { get: () => state, set: s => { state = s; save(); } }),
+  }, deskById(state.desk));
+  bench = mountBench(stage, { onLeave: () => leave() });
+  dio.setMode(modeFor(state));
+}
 let visit = 0;           // bumps when the player walks back to the shop mid-job
 let leaving = null;      // resolves the running step race
-dio.setMode(modeFor(state));
 
 const STEPS = {
   envelope: () => envelopeStep(bench, currentJob(state)),
@@ -104,5 +114,7 @@ async function leave() {
   dio.setMode(modeFor(state));
   busy = false;
 }
+
+boot();
 
 export { state };

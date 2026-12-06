@@ -16,14 +16,16 @@ export const STAGE_I = {
 };
 
 const MIN = 0.62, MAX = 2.6, GLIDE = 4.2;
+const LABELS = { desk: 'The bench', journal: 'Journal', clock: 'Settings', research: 'Research' };
 
 export function mountDiorama(root, handlers, stage = STAGE_I) {
+  stage = { focus: 'desk', ...stage };
   const port = h(`<div class="dio-port"><div class="world"><img class="backdrop" src="${stage.img}" alt="" draggable="false"></div>
     <p class="dio-hint">Spread two fingers to look closer</p></div>`);
   root.append(port);
   const world = port.querySelector('.world'), hint = port.querySelector('.dio-hint');
   for (const [name, s] of Object.entries(stage.spots)) {
-    const el = h(`<button class="spot spot-${name}" aria-label="${s.label}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%;height:${s.h}%"><i class="ring"></i></button>`);
+    const el = h(`<button class="spot spot-${name}" aria-label="${s.label || LABELS[name] || name}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%;height:${s.h}%"><i class="ring"></i></button>`);
     el.addEventListener('click', e => { if (moved) { e.preventDefault(); return; } handlers[name]?.(); });
     world.append(el);
   }

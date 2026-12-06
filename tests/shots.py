@@ -39,6 +39,13 @@ def loop(p, base, size=(390, 844), tag='13'):
     def shot(n):
         pg.screenshot(path=os.path.join(OUT, f'loop-{tag}-{n}.png'))
         bad.extend(f'{n}: {b}' for b in pg.evaluate(CHECK_JS))
+    shot('00-chooser')
+    pg.click('.chooser .next'); pg.wait_for_timeout(500); shot('01-chooser-swiss')
+    assert 'Jura' in pg.inner_text('.desk-card.on h3')
+    pg.click('.chooser .begin'); pg.wait_for_timeout(700); shot('02-master')
+    assert 'Perret' in pg.inner_text('.letter-view')
+    pg.click('.letter-view .begin'); pg.wait_for_timeout(700)
+    assert 'desk-swiss' in pg.get_attribute('.backdrop', 'src')
     shot('0-diorama')
     pg.click('.spot-desk'); pg.wait_for_timeout(1300); shot('1-envelope')
     pg.click('.envelope-holder'); pg.wait_for_timeout(900); shot('2-letter')
@@ -58,7 +65,7 @@ def loop(p, base, size=(390, 844), tag='13'):
     b.close()
     assert not errs, errs
     assert not bad, bad
-    assert '"jobIndex":1' in saved and '"maren"' in saved, saved
+    assert '"jobIndex":1' in saved and '"maren"' in saved and '"desk":"swiss"' in saved, saved
     print('loop ok', tag)
 
 def center_of(pg, sel):
@@ -134,7 +141,7 @@ def repair(p, base, rid):
     pg.on('dialog', lambda d: (errs.append('browser dialog: ' + d.message), d.dismiss()))
     pg.goto(base + '/index.html')
     pg.evaluate("""j => { const s = { version: 1, jobIndex: j, loopStep: 'repair', repairStep: 0, tally: 0, journal: [],
-      settings: { music: 1, ambience: 1, effects: 1, haptics: true, hapticStrength: 1, reducedMotion: true }, tuning: {} };
+      settings: { music: 1, ambience: 1, effects: 1, haptics: true, hapticStrength: 1, reducedMotion: true }, tuning: {}, desk: 'paris' };
       localStorage.setItem('watchmaker.save', JSON.stringify(s)); }""", job)
     pg.reload(); pg.wait_for_timeout(300)
     pg.click('.spot-desk'); pg.wait_for_timeout(400)
@@ -154,7 +161,7 @@ def leave_and_return(p, base):
     pg.on('dialog', lambda d: (errs.append('browser dialog: ' + d.message), d.dismiss()))
     pg.goto(base + '/index.html')
     pg.evaluate("""() => { const s = { version: 1, jobIndex: 0, loopStep: 'repair', repairStep: 0, tally: 0, journal: [],
-      settings: { music: 1, ambience: 1, effects: 1, haptics: true, hapticStrength: 1, reducedMotion: true }, tuning: {}, repairData: {} };
+      settings: { music: 1, ambience: 1, effects: 1, haptics: true, hapticStrength: 1, reducedMotion: true }, tuning: {}, repairData: {}, desk: 'paris' };
       localStorage.setItem('watchmaker.save', JSON.stringify(s)); }""")
     pg.reload(); pg.wait_for_timeout(300)
     pg.click('.spot-desk'); pg.wait_for_timeout(400)

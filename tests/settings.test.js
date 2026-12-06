@@ -25,3 +25,12 @@ test('tuning clamps and drops defaults', () => {
   assert.deepEqual(t.tuning.stamp, { intensityScale: 2, sharpnessShift: -0.5 });
   assert.equal(updateTuning(t, 'stamp', { intensityScale: 1, sharpnessShift: 0 }).tuning.stamp, undefined);
 });
+test('restore defaults resets settings and tuning but keeps progress', async () => {
+  const { restoreDefaults } = await import('../js/settings-model.js');
+  const played = { ...freshState(), jobIndex: 3, journal: ['maren'], desk: 'swiss',
+    settings: { ...freshState().settings, music: 0.1, hapticStrength: 0.4, haptics: false }, tuning: { stamp: { intensityScale: 0.2, sharpnessShift: 0 } } };
+  const r = restoreDefaults(played);
+  assert.deepEqual(r.settings, freshState().settings);
+  assert.deepEqual(r.tuning, {});
+  assert.equal(r.jobIndex, 3); assert.deepEqual(r.journal, ['maren']); assert.equal(r.desk, 'swiss');
+});

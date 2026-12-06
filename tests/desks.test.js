@@ -1,0 +1,28 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { DESKS, deskById } from '../js/desks.js';
+import { freshState, loadSave } from '../js/save.js';
+
+test('four apprenticeship desks with art, spots and a master letter', () => {
+  assert.deepEqual(DESKS.map(d => d.id), ['paris', 'swiss', 'english', 'american']);
+  for (const d of DESKS) {
+    assert.match(d.img, /^assets\/img\/desk-[a-z]+\.webp$/);
+    assert.ok(d.w > 0 && d.h > 0 && d.name && d.place && d.blurb);
+    for (const k of ['desk', 'journal', 'clock', 'research']) {
+      const s = d.spots[k]; assert.ok(s, `${d.id} lacks ${k}`);
+      assert.ok(s.x > 0 && s.x < 100 && s.y > 0 && s.y < 100);
+    }
+    assert.ok(d.master.name && d.master.letter);
+    assert.ok(d.master.letter.split(/\s+/).length <= 80, `${d.id} letter too long`);
+  }
+});
+test('deskById falls back to Paris', () => {
+  assert.equal(deskById('swiss').id, 'swiss');
+  assert.equal(deskById(undefined).id, 'paris');
+});
+test('a new game has no desk chosen yet', () => {
+  assert.equal(freshState().desk, null);
+  const store = { d: {}, getItem(k) { return this.d[k] ?? null; }, setItem(k, v) { this.d[k] = v; } };
+  store.setItem('watchmaker.save', JSON.stringify({ ...freshState(), desk: 'english' }));
+  assert.equal(loadSave(store).desk, 'english');
+});

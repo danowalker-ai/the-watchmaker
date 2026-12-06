@@ -16,3 +16,10 @@ export function updateTuning(state, name, { intensityScale = 1, sharpnessShift =
   if (t.intensityScale === 1 && t.sharpnessShift === 0) delete tuning[name]; else tuning[name] = t;
   return { ...state, tuning };
 }
+
+import { freshState } from './save.js';
+/** Back to factory settings and haptic tuning; the player's progress is untouched. */
+export function restoreDefaults(state) {
+  const f = freshState();
+  return { ...state, settings: f.settings, tuning: {} };
+}
