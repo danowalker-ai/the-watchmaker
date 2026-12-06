@@ -85,3 +85,19 @@ test('curve points are 0..1 multipliers and are not scaled by strength', () => {
   assert.deepEqual(b.sent[0].patterns.repair_complete.curves, PATTERNS.repair_complete.curves);
   for (const p of Object.values(PATTERNS)) for (const cv of p.curves || []) for (const [, y] of cv.points) assert.ok(y >= 0 && y <= 1);
 });
+test('firm taps get a short continuous body so they feel solid', () => {
+  const b = fakeBridge(); H.initHaptics(on, {}, b, fakeDoc());
+  const ev = b.sent[0].patterns.spring_bar_release.events;
+  const body = ev.find(e => e.type === 'continuous' && e.time === 0);
+  assert.ok(body, 'no body under spring_bar_release');
+  assert.ok(body.duration >= 0.05 && body.duration <= 0.12);
+  assert.ok(body.intensity >= 0.8);
+  // light ticks stay crisp
+  assert.ok(!b.sent[0].patterns.snap_guide.events.some(e => e.type === 'continuous'));
+});
+test('strength above 1 makes bodies longer instead of clipping', () => {
+  const b1 = fakeBridge(); H.initHaptics({ haptics: true, hapticStrength: 1 }, {}, b1, fakeDoc());
+  const b2 = fakeBridge(); H.initHaptics({ haptics: true, hapticStrength: 1.5 }, {}, b2, fakeDoc());
+  const d = b => b.sent[0].patterns.stamp.events.find(e => e.type === 'continuous').duration;
+  assert.ok(d(b2) > d(b1));
+});

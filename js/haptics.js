@@ -10,15 +10,29 @@ function send(msg) {
   try { bridge.postMessage(msg); } catch { /* shell gone: ignore */ }
 }
 
+// A transient alone lasts a few milliseconds and reads as faint on the phone. Firm taps (>= 0.6)
+// get a short continuous "body" at the same moment, which the hand feels as weight.
+// Strength above 1 can't raise intensity past Core Haptics' ceiling, so it lengthens the body instead.
+function withBody(events, scale, shift) {
+  const out = [];
+  for (const e of events) {
+    const intensity = clamp(e.intensity * scale), sharpness = clamp(e.sharpness + shift);
+    out.push({ ...e, intensity, sharpness });
+    if (e.type === 'transient' && e.intensity >= 0.6) {
+      const extra = Math.max(0, strength - 1);
+      out.push({ type: 'continuous', time: e.time, duration: +(0.05 + 0.05 * e.intensity + 0.08 * extra).toFixed(3),
+                 intensity: clamp(Math.max(0.8 * Math.min(1, scale), intensity)), sharpness: clamp(sharpness * 0.6) });
+    }
+  }
+  return out;
+}
+
 function built() {
   const out = {};
   for (const [name, p] of Object.entries(PATTERNS)) {
     const tu = tuning[name] || {};
     const iS = (tu.intensityScale ?? 1) * strength, sS = tu.sharpnessShift ?? 0;
-    out[name] = {
-      ...p,
-      events: p.events.map(e => ({ ...e, intensity: clamp(e.intensity * iS), sharpness: clamp(e.sharpness + sS) })),
-    };
+    out[name] = { ...p, events: withBody(p.events, iS, sS) };
   }
   return out;
 }
