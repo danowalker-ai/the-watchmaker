@@ -16,10 +16,10 @@ final class Haptics {
         makeEngine()
         let center = NotificationCenter.default
         center.addObserver(forName: UIApplication.willResignActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in self?.stopAll() }
+            MainActor.assumeIsolated { self?.stopAll() }
         }
         center.addObserver(forName: UIApplication.didBecomeActiveNotification, object: nil, queue: .main) { [weak self] _ in
-            Task { @MainActor in try? self?.engine?.start() }
+            MainActor.assumeIsolated { try? self?.engine?.start() }
         }
     }
 
@@ -29,13 +29,15 @@ final class Haptics {
             e.playsHapticsOnly = true
             e.isAutoShutdownEnabled = true
             e.resetHandler = { [weak self] in
+                guard let self else { return }
                 Task { @MainActor in
-                    self?.players.removeAll()
-                    try? self?.engine?.start()
+                    self.players.removeAll()
+                    try? self.engine?.start()
                 }
             }
             e.stoppedHandler = { [weak self] _ in
-                Task { @MainActor in self?.players.removeAll() }
+                guard let self else { return }
+                Task { @MainActor in self.players.removeAll() }
             }
             try e.start()
             engine = e
