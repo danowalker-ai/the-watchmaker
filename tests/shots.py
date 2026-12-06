@@ -23,7 +23,7 @@ CHECK_JS = '''() => {
   const vw = innerWidth, vh = innerHeight, bad = [];
   for (const el of document.querySelectorAll('button, .spot')) {
     const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
-    if (!r.width || cs.visibility === 'hidden' || el.closest('[aria-hidden=true]') || el.closest('.tray:not(.on)') || el.closest('.world.zoomed')) continue;
+    if (!r.width || cs.visibility === 'hidden' || cs.pointerEvents === 'none' || cs.opacity === '0' || el.closest('[aria-hidden=true]') || el.closest('.tray:not(.on)') || el.closest('.world.zoomed')) continue;
     if (r.width < 44 || r.height < 44) bad.push(`small ${el.className} ${Math.round(r.width)}x${Math.round(r.height)}`);
     if (!el.closest('.book') && (r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1)) bad.push(`offscreen ${el.className}`);
   }
@@ -40,9 +40,12 @@ def loop(p, base, size=(390, 844), tag='13'):
         pg.screenshot(path=os.path.join(OUT, f'loop-{tag}-{n}.png'))
         bad.extend(f'{n}: {b}' for b in pg.evaluate(CHECK_JS))
     shot('00-chooser')
-    pg.click('.chooser .next'); pg.wait_for_timeout(500); shot('01-chooser-swiss')
-    assert 'Jura' in pg.inner_text('.desk-card.on h3')
-    pg.click('.chooser .begin'); pg.wait_for_timeout(700); shot('02-master')
+    pg.click('[data-desk=english] img'); pg.wait_for_timeout(1000); shot('01a-zoom-english')
+    pg.mouse.click(10, size[1] - 60); pg.wait_for_timeout(1000)   # tap empty space: back out
+    assert pg.locator('.chooser.zoomed').count() == 0, 'did not zoom back out'
+    pg.click('[data-desk=swiss] img'); pg.wait_for_timeout(1000); shot('01-chooser-swiss')
+    assert 'Jura' in pg.inner_text('.desk-caption h3')
+    pg.click('.desk-cell.chosen .begin-ring'); pg.wait_for_timeout(700); shot('02-master')
     assert 'Perret' in pg.inner_text('.letter-view')
     pg.click('.letter-view .begin'); pg.wait_for_timeout(700)
     assert 'desk-swiss' in pg.get_attribute('.backdrop', 'src')

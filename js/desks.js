@@ -1,28 +1,28 @@
 // The four apprenticeships. Hotspots are % of each cut-out image.
 export const DESKS = [
   {
-    id: 'paris', name: 'The Paris Atelier', place: 'Paris, near the Rue de Rivoli',
+    id: 'paris', short: 'Paris', name: 'The Paris Atelier', place: 'Paris, near the Rue de Rivoli',
     blurb: 'Lilies, irises and a glass roof over the rooftops of Paris.',
     img: 'assets/img/desk-paris.webp', w: 1151, h: 1293,
     spots: { desk: { x: 45, y: 59, w: 30, h: 8 }, journal: { x: 68, y: 37, w: 9, h: 9 }, clock: { x: 77, y: 23, w: 7, h: 6 }, research: { x: 62, y: 27, w: 10, h: 6 } },
     master: { name: 'Madame Céleste Arnaud', letter: `Welcome to the atelier. The bench by the window is yours now. Paris will bring you its watches the way it brings everything: with a story and a little drama. Listen to both. Mend what you are given, and give it back better than it came.\n\n— Céleste Arnaud, Maîtresse Horlogère` },
   },
   {
-    id: 'swiss', name: 'The Jura Workshop', place: 'A watchmaking village in the Swiss Jura',
+    id: 'swiss', short: 'The Swiss Jura', name: 'The Jura Workshop', place: 'A watchmaking village in the Swiss Jura',
     blurb: 'Ginkgo glass, blue enamel and church spires across the valley.',
     img: 'assets/img/desk-swiss.webp', w: 1210, h: 1238,
     spots: { desk: { x: 50, y: 55, w: 34, h: 8 }, journal: { x: 68, y: 36, w: 9, h: 10 }, clock: { x: 79, y: 38, w: 8, h: 8 }, research: { x: 10, y: 35, w: 10, h: 14 } },
     master: { name: 'Monsieur Jules Perret', letter: `In this valley we say a watch is a winter's patience made small. You will start with simple things: straps, glass, batteries. Do them slowly and well. Precision is only care, repeated.\n\n— Jules Perret, maître horloger` },
   },
   {
-    id: 'english', name: 'The College Town Workshop', place: 'An old English college town',
+    id: 'english', short: 'An English college town', name: 'The College Town Workshop', place: 'An old English college town',
     blurb: 'Oak beams, Morris wallpaper and leaded glass toward the spires.',
     img: 'assets/img/desk-english.webp', w: 1126, h: 1295,
     spots: { desk: { x: 40, y: 62, w: 34, h: 8 }, journal: { x: 80, y: 47, w: 9, h: 9 }, clock: { x: 82, y: 35, w: 7, h: 7 }, research: { x: 62, y: 30, w: 14, h: 8 } },
     master: { name: 'Mr Edmund Hale', letter: `Dear apprentice, the tea is in the left drawer and the tools are in the right. Our customers are dons, students and grandmothers, and every one of them is in a hurry until they sit down. Make them a cup and listen.\n\n— E. Hale, Watch & Clock Repairs` },
   },
   {
-    id: 'american', name: 'The Main Street Shop', place: 'A railroad town in the American Midwest',
+    id: 'american', short: 'The American Midwest', name: 'The Main Street Shop', place: 'A railroad town in the American Midwest',
     blurb: 'Craftsman oak, a water tower and brick storefronts out the window.',
     img: 'assets/img/desk-american.webp', w: 1197, h: 1294,
     spots: { desk: { x: 45, y: 55, w: 30, h: 8 }, journal: { x: 82, y: 38, w: 10, h: 10 }, clock: { x: 80, y: 27, w: 8, h: 7 }, research: { x: 12, y: 38, w: 12, h: 14 } },

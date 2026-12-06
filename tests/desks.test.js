@@ -7,7 +7,7 @@ test('four apprenticeship desks with art, spots and a master letter', () => {
   assert.deepEqual(DESKS.map(d => d.id), ['paris', 'swiss', 'english', 'american']);
   for (const d of DESKS) {
     assert.match(d.img, /^assets\/img\/desk-[a-z]+\.webp$/);
-    assert.ok(d.w > 0 && d.h > 0 && d.name && d.place && d.blurb);
+    assert.ok(d.w > 0 && d.h > 0 && d.name && d.place && d.blurb && d.short);
     for (const k of ['desk', 'journal', 'clock', 'research']) {
       const s = d.spots[k]; assert.ok(s, `${d.id} lacks ${k}`);
       assert.ok(s.x > 0 && s.x < 100 && s.y > 0 && s.y < 100);
