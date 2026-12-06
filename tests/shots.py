@@ -74,6 +74,10 @@ REPAIR_SCRIPTS = {
             ('drag', '[data-part=spring_bar][data-end=top]', -90, 0), ('drag', '[data-part=spring_bar][data-end=bottom]', -90, 0),
             ('dragto', '.new-strap[data-end=top]', '.slot[data-end=top]'), ('dragto', '.new-strap[data-end=bottom]', '.slot[data-end=bottom]'),
             ('drag', '[data-part=spring_bar][data-end=top]', 90, 0), ('drag', '[data-part=spring_bar][data-end=bottom]', 90, 0)],
+    'r05': [('click', '[data-part=notch]'), ('click', '[data-tool-slot=case_knife]'), ('drag', '[data-part=notch]', 50, -70),
+            ('click', '[data-part=battery]'), ('click', '[data-choice=SR920]'), ('click', '[data-choice=SR626]'),
+            ('scrub', '.gasket-pad'), ('dragto', '.loose-caseback', '.caseback-slot'),
+            ('click', '[data-tool-slot=case_press]'), ('drag', '.press-pad', 0, 90)],
 }
 
 def scrub(pg, sel):

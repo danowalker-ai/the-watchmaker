@@ -6,23 +6,13 @@ import { push, dragTo, choose, placeAt, pointOf, pickTool, data } from './kit.js
 const R = 74, TOP_BAR = 280 - R * 0.78 - 20, BOTTOM_BAR = 280 + R * 0.78 + 20;
 function draw(ctx, opts) { return ctx.bench.watch(ctx.job.watch, opts); }
 
-async function chooseUntil(ctx, items, ok, attr) {
-  for (;;) {
-    const key = await choose(ctx, items, attr);
-    if (ok(key)) return key;
-    const b = ctx.bench.tray.querySelector(`[${attr || 'data-choice'}="${key}"]`);
-    b?.classList.remove('active'); b?.classList.add('nofit'); ctx.feel('snap_guide');
-    await sleep(420); b?.classList.remove('nofit');
-  }
-}
-
 export const R04 = {
   id: 'r04',
   steps: [
     { id: 'pick_width', prompt: 'Measure the lugs. Which width fits?', async mount(s, ctx) {
       draw(ctx, {});
       const items = [16, 18, 20].map(mm => ({ key: `w${mm}`, label: `${mm} mm`, html: `<span class="width-gauge" style="width:${mm * 2.2}px"></span>` }));
-      await chooseUntil(ctx, items, k => k === `w${ctx.job.watch.lugWidth || 18}`);
+      await choose(ctx, items, 'data-choice', k => k === `w${ctx.job.watch.lugWidth || 18}`);
       ctx.playSfx('Clasp_close'); ctx.feel('spring_bar_seat');
     } },
     { id: 'pick_style', prompt: 'Choose a strap for June', async mount(s, ctx) {

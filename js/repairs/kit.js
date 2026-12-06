@@ -70,15 +70,25 @@ export function dragTo(ctx, el, target, { radius = 48, onDropped } = {}) {
   });
 }
 
-/** Offer choices in the tray; resolves with the chosen key. items: [{ key, label, html }] */
-export function choose(ctx, items, attr = 'data-choice') {
+/**
+ * Offer choices in the tray; resolves with the chosen key. items: [{ key, label, html }].
+ * accept(key) false = that part simply doesn't fit: it shakes and the tray stays put.
+ */
+export function choose(ctx, items, attr = 'data-choice', accept = () => true) {
   const tray = ctx.bench.tray;
   tray.replaceChildren(); tray.classList.add('on');
   return new Promise(resolve => {
+    let done = false;
     for (const it of items) {
       const b = h(`<button class="tool-slot choice" ${attr}="${it.key}" aria-label="${it.label}">${it.html}<small>${it.label}</small></button>`);
       b.addEventListener('click', () => {
-        ctx.feel('snap_guide'); ctx.playSfx('Tool_pickup');
+        if (done) return;
+        ctx.feel('snap_guide');
+        if (!accept(it.key)) {
+          b.classList.remove('nofit'); void b.offsetWidth; b.classList.add('nofit');
+          return;
+        }
+        done = true; ctx.playSfx('Tool_pickup');
         tray.querySelectorAll('.choice').forEach(c => c.classList.toggle('active', c === b));
         setTimeout(() => resolve(it.key), 260);
       });

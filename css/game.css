@@ -150,3 +150,15 @@ svg [data-part=link][data-removable=true], svg [data-part=pin], svg [data-part=c
 .choice.nofit { animation: nofit .4s ease; }
 @keyframes nofit { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
 svg .loose-bar rect:last-child { stroke: #E8C773; stroke-width: 1.5; }
+svg [data-part=notch].found path { fill: #E8C773; }
+svg [data-part=notch], svg [data-part=battery] { cursor: pointer; }
+.cell { display: block; border-radius: 50%; background: radial-gradient(circle at 40% 35%, #f3f5f6, #a9b2b5 70%, #6f797c); box-shadow: 0 0 0 1px rgba(0,0,0,.35); }
+.cell[data-size=SR416] { width: 26px; height: 26px; }
+.cell[data-size=SR626] { width: 34px; height: 34px; }
+.cell[data-size=SR920] { width: 44px; height: 44px; }
+.gasket-pad { border-radius: 50%; --seat: 0; box-shadow: 0 0 0 4px rgba(232,199,115, calc(.15 + var(--seat) * .5)); }
+.caseback-slot { width: 120px; height: 120px; border-radius: 50%; border: 2px dashed rgba(232,199,115,.7); animation: glow 2.4s ease-in-out infinite; }
+.caseback-slot.hot { background: rgba(232,199,115,.15); }
+.loose-caseback svg { width: 120px; height: 120px; display: block; filter: drop-shadow(0 8px 10px rgba(0,0,0,.5)); }
+.press-pad { width: 130px; height: 130px; border-radius: 50%; border: 2px solid rgba(232,199,115,.6); background: radial-gradient(circle, rgba(232,199,115,.18), transparent 70%); }
+.watch-holder.closeup { transform: scale(1.55); transition: none; }

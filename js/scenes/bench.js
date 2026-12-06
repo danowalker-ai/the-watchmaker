@@ -35,8 +35,8 @@ export function mountBench(root) {
       return out;
     },
     /** Place a watch drawing in the work area and return its wrapper. */
-    watch(spec, opts) {
-      const w = h(`<div class="watch-holder">${watchSVG(spec, opts)}</div>`);
+    watch(spec, opts, cls = '') {
+      const w = h(`<div class="watch-holder ${cls}">${watchSVG(spec, opts)}</div>`);
       work.replaceChildren(w);
       return w;
     },
