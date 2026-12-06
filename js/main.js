@@ -41,20 +41,42 @@ const doneJob = () => { const j = currentJob(state); return { ...j, watch: finis
 const modeFor = s => (isFinished(s) ? 'rest' : s.loopStep === 'envelope' ? 'envelope' : 'resume');
 
 let dio, bench;
-async function boot() {
-  if (!state.desk) {
-    const desk = await chooseDesk(stage);
-    state = { ...state, desk: desk.id }; save();
-    await masterLetter(stage, desk);
-  }
+const store = { get: () => state, set: s => { state = s; save(); } };
+
+async function pickApprenticeship() {
+  const before = state.desk;
+  const desk = await chooseDesk(stage);
+  state = { ...state, desk: desk.id }; save();
+  if (desk.id !== before) await masterLetter(stage, desk);
+}
+
+function mountWorkshop() {
   dio = mountDiorama(stage, {
     desk: () => work(),
     journal: () => !busy && openJournal(stage, state),
     research: () => !busy && openResearch(stage, currentJob(state)),
-    clock: () => !busy && openSettings(stage, { get: () => state, set: s => { state = s; save(); } }),
+    clock: () => !busy && openSettings(stage, store),
+    back: () => backToBeginning(),
   }, deskById(state.desk));
-  bench = mountBench(stage, { onLeave: () => leave() });
   dio.setMode(modeFor(state));
+}
+
+/** Top-left breadcrumb on the workshop: back to the four apprenticeships. Progress is kept. */
+async function backToBeginning() {
+  if (busy) return;
+  busy = true;
+  feel('snap_guide');
+  dio.destroy();
+  await pickApprenticeship();
+  mountWorkshop();
+  bench.el.parentNode.append(bench.el); // keep the bench layered above the new workshop
+  busy = false;
+}
+
+async function boot() {
+  if (!state.desk) await pickApprenticeship();
+  mountWorkshop();
+  bench = mountBench(stage, { onLeave: () => leave() });
 }
 let visit = 0;           // bumps when the player walks back to the shop mid-job
 let leaving = null;      // resolves the running step race

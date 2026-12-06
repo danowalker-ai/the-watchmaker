@@ -184,6 +184,29 @@ def leave_and_return(p, base):
     assert saved['loopStep'] == 'test', saved
     print('leave ok')
 
+def crumbs(p, base):
+    b = p.chromium.launch()
+    pg = b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=True)
+    errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(base + '/index.html')
+    pg.evaluate("""() => { const s = { version: 1, jobIndex: 1, loopStep: 'envelope', repairStep: 0, tally: 35, journal: ['maren'],
+      settings: { music: 1, ambience: 1, effects: 1, haptics: true, hapticStrength: 1.3, reducedMotion: true }, tuning: {}, repairData: {}, desk: 'paris' };
+      localStorage.setItem('watchmaker.save', JSON.stringify(s)); }""")
+    pg.reload(); pg.wait_for_timeout(500)
+    pg.screenshot(path=os.path.join(OUT, 'crumb-0.png'))
+    pg.click('.crumb'); pg.wait_for_timeout(700)
+    assert pg.locator('.chooser.open-page').count() == 1, 'chooser not shown'
+    pg.click('[data-desk=english] img'); pg.wait_for_timeout(1000)
+    pg.click('.desk-cell.chosen .begin-ring'); pg.wait_for_timeout(700)
+    pg.click('.letter-view .begin'); pg.wait_for_timeout(700)
+    assert 'desk-english' in pg.get_attribute('.backdrop', 'src')
+    assert pg.locator('.dio-port').count() == 1, 'two workshops mounted'
+    saved = pg.evaluate("JSON.parse(localStorage.getItem('watchmaker.save'))")
+    b.close()
+    assert not errs, errs
+    assert saved['desk'] == 'english' and saved['journal'] == ['maren'] and saved['jobIndex'] == 1, saved
+    print('crumbs ok')
+
 if __name__ == '__main__':
     mode = sys.argv[1] if len(sys.argv) > 1 else 'all'
     srv, base = serve()
@@ -194,6 +217,7 @@ if __name__ == '__main__':
             loop(p, base, (375, 667), 'se')
             loop(p, base, (430, 932), 'max')
         if mode in ('leave', 'all'): leave_and_return(p, base)
+        if mode in ('crumbs', 'all'): crumbs(p, base)
         for rid in REPAIR_SCRIPTS:
             if mode in (rid, 'all'): repair(p, base, rid)
     srv.shutdown()

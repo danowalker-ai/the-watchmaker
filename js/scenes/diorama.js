@@ -21,9 +21,11 @@ const LABELS = { desk: 'The bench', journal: 'Journal', clock: 'Settings', resea
 export function mountDiorama(root, handlers, stage = STAGE_I) {
   stage = { focus: 'desk', ...stage };
   const port = h(`<div class="dio-port"><div class="world"><img class="backdrop" src="${stage.img}" alt="" draggable="false"></div>
-    <p class="dio-hint">Spread two fingers to look closer</p></div>`);
+    <p class="dio-hint">Spread two fingers to look closer</p>
+    <button class="crumb" aria-label="Back to the apprenticeships">‹ Apprenticeships</button></div>`);
   root.append(port);
   const world = port.querySelector('.world'), hint = port.querySelector('.dio-hint');
+  port.querySelector('.crumb').addEventListener('click', e => { e.stopPropagation(); handlers.back?.(); });
   for (const [name, s] of Object.entries(stage.spots)) {
     const el = h(`<button class="spot spot-${name}" aria-label="${s.label || LABELS[name] || name}" style="left:${s.x}%;top:${s.y}%;width:${s.w}%;height:${s.h}%"><i class="ring"></i></button>`);
     el.addEventListener('click', e => { if (moved) { e.preventDefault(); return; } handlers[name]?.(); });
@@ -83,7 +85,7 @@ export function mountDiorama(root, handlers, stage = STAGE_I) {
   const lift = e => {
     pts.delete(e.pointerId);
     start = snapshot();
-    if (e.type === 'pointerup' && !moved && !e.target.closest('.spot') && !world.classList.contains('zoomed')) {
+    if (e.type === 'pointerup' && !moved && !e.target.closest('.spot, .crumb') && !world.classList.contains('zoomed')) {
       const now = performance.now();
       if (now - lastTap < 320) { // double-tap: in, or back out
         view = view.s > 1.2 ? { s: MIN, x: 0, y: 0 } : { s: 1.8, x: 0, y: 0 };
@@ -99,6 +101,7 @@ export function mountDiorama(root, handlers, stage = STAGE_I) {
 
   const spotOf = name => stage.spots[name];
   return {
+    destroy() { removeEventListener('resize', layout); port.remove(); },
     /** mode: 'envelope' | 'resume' | 'rest' */
     setMode(mode) {
       const d = spotOf(stage.focus);
@@ -112,12 +115,12 @@ export function mountDiorama(root, handlers, stage = STAGE_I) {
       const d = spotOf(stage.focus);
       const px = (d.x / 100 - 0.5) * fit.w, py = (d.y / 100 - 0.5) * fit.h;
       view = { s: GLIDE, x: -px * GLIDE, y: -py * GLIDE };
-      world.classList.add('zoomed'); apply(true);
+      world.classList.add('zoomed'); port.classList.add('at-bench'); apply(true);
       await sleep(reducedMotion() ? 0 : 900);
     },
     async glideOut() {
       view = saved || { s: MIN, x: 0, y: 0 };
-      world.classList.remove('zoomed'); apply(true);
+      world.classList.remove('zoomed'); port.classList.remove('at-bench'); apply(true);
       await sleep(reducedMotion() ? 0 : 900);
     },
   };
