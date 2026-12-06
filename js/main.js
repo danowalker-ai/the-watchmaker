@@ -1,13 +1,81 @@
-import { loadSave } from './save.js';
+import { loadSave, writeSave } from './save.js';
+import { nextStep, currentJob, isFinished } from './loop.js';
+import { initHaptics, feel, feelStart, feelUpdate, feelStop, feelStopAll } from './haptics.js';
+import { initAudio, unlockAudio, playMusic, playAmbience, playSfx, duck, preloadAudio } from './audio.js';
+import { makePress, makeDrag } from './gesture.js';
+import { runRepair } from './repair-engine.js';
+import { REPAIRS } from './repairs/index.js';
+import { mountDiorama } from './scenes/diorama.js';
+import { mountBench, envelopeStep, letterStep, inspectStep, testStep, stampStep, packageStep, paymentStep } from './scenes/bench.js';
+import { openJournal, openResearch } from './scenes/journal.js';
+import { watchSVG } from './art/watch.js';
+import { toolSVG } from './art/tools.js';
 
-const state = loadSave();
+let state = loadSave();
+const save = () => writeSave(state);
 const stage = document.getElementById('stage');
-// Placeholder title until the bench scenes land (Task 9). The link lets the iPhone app reach the haptics test.
-stage.innerHTML = `
-  <div class="title"><div>
-    <h1>The Watchmaker</h1>
-    <p>L’Atelier du Temps</p>
-    <p style="margin-top:40px"><a href="haptics-test.html" style="color:var(--gold);font-size:18px;display:inline-block;
-      padding:14px 22px;border:1px solid var(--brass);border-radius:10px;text-decoration:none;font-style:normal">Haptics test</a></p>
-  </div></div>`;
+document.documentElement.classList.toggle('reduce-motion', !!state.settings.reducedMotion);
+
+initHaptics(state.settings, state.tuning);
+initAudio(state.settings);
+preloadAudio(['Paper_envelope_open', 'Tool_pickup', 'Clasp_close', 'Completion_chime', 'Case_press', 'Timegrapher_ticks']);
+
+// iOS unlocks audio on the first touch; the touch itself still counts.
+document.addEventListener('pointerdown', function first() {
+  document.removeEventListener('pointerdown', first, true);
+  unlockAudio().then(() => { playMusic('Morning_at_the_Bench'); playAmbience('Rain_on_Window'); });
+}, true);
+
+// If we stopped between jobs, the next envelope is already waiting.
+if (state.loopStep === 'done' && !isFinished(state)) { state = nextStep(state); save(); }
+
+let busy = false;
+const ticketNo = () => state.jobIndex + 1;
+const modeFor = s => (isFinished(s) ? 'rest' : s.loopStep === 'envelope' ? 'envelope' : 'resume');
+
+const dio = mountDiorama(stage, {
+  desk: () => work(),
+  journal: () => !busy && openJournal(stage, state),
+  research: () => !busy && openResearch(stage, currentJob(state)),
+  clock: () => {},
+});
+const bench = mountBench(stage);
+dio.setMode(modeFor(state));
+
+const STEPS = {
+  envelope: () => envelopeStep(bench, currentJob(state)),
+  letter: () => letterStep(bench, currentJob(state), ticketNo()),
+  inspect: () => inspectStep(bench, currentJob(state)),
+  repair: async () => {
+    const job = currentJob(state);
+    bench.clear();
+    await runRepair(REPAIRS[job.repair], job, {
+      state, save, stage: bench.work, bench,
+      feel, feelStart, feelUpdate, feelStop, playSfx, duck, makePress, makeDrag, watchSVG, toolSVG,
+      onStep: s => bench.prompt(s.prompt),
+    });
+    feelStopAll(); duck(false);
+  },
+  test: () => testStep(bench, currentJob(state)),
+  stamp: () => stampStep(bench, currentJob(state), ticketNo()),
+  package: () => packageStep(bench, currentJob(state)),
+  payment: () => paymentStep(bench, currentJob(state), ticketNo()),
+};
+
+async function work() {
+  if (busy || isFinished(state)) return;
+  busy = true;
+  await dio.glideIn();
+  bench.show();
+  while (state.loopStep !== 'done') {
+    await STEPS[state.loopStep]();
+    state = nextStep(state); save();
+  }
+  bench.hide(); bench.clear();
+  await dio.glideOut();
+  if (!isFinished(state)) { state = nextStep(state); save(); }
+  dio.setMode(modeFor(state));
+  busy = false;
+}
+
 export { state };

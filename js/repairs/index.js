@@ -1,0 +1,13 @@
+// Repair modules by id. Each: { id, steps: [{ id, prompt, mount(stage, ctx) => Promise }] }.
+import { h, tapOnce, diamond } from '../ui.js';
+
+const stub = id => ({
+  id,
+  steps: [{ id: 'work', prompt: 'Work on the watch', async mount(stage, ctx) {
+    const holder = ctx.bench.watch(ctx.job.watch);
+    const d = diamond(ctx.bench.el, { label: 'Done', x: '50%', y: 'calc(100% - 64px - env(safe-area-inset-bottom))', cls: 'low' });
+    await tapOnce(d); d.remove(); holder.remove();
+  } }],
+});
+
+export const REPAIRS = { r01: stub('r01'), r02: stub('r02'), r03: stub('r03'), r04: stub('r04'), r05: stub('r05') };
