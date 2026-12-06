@@ -28,7 +28,7 @@ document.addEventListener('pointerdown', function first() {
   document.removeEventListener('pointerdown', first, true);
   unlockAudio().then(() => {
     playPlaylist(['Workshop_in_Morning_Light', 'Morning_at_the_Bench', 'Workshop_of_Light', 'Quiet_Mechanisms', 'Watchmakers_Calm', 'Hands_of_Time', 'Antique_Hour', 'Antique_Workshop_Light', 'Chronicles_of_Time', 'Twilight_in_Paris'], { repeats: 2, fade: 2.5 });
-    playAmbience('Rain_on_Window');
+    playAmbience(deskById(state.desk).ambience);
   });
 }, true);
 
@@ -47,7 +47,7 @@ async function pickApprenticeship() {
   const before = state.desk;
   const desk = await chooseDesk(stage);
   state = { ...state, desk: desk.id }; save();
-  if (desk.id !== before) await masterLetter(stage, desk);
+  if (desk.id !== before) { playAmbience(desk.ambience); await masterLetter(stage, desk); }
 }
 
 function mountWorkshop() {

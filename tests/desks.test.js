@@ -26,3 +26,11 @@ test('a new game has no desk chosen yet', () => {
   store.setItem('watchmaker.save', JSON.stringify({ ...freshState(), desk: 'english' }));
   assert.equal(loadSave(store).desk, 'english');
 });
+test('each desk names its outdoor ambience', async () => {
+  const { existsSync } = await import('node:fs');
+  for (const d of DESKS) {
+    assert.ok(d.ambience, `${d.id} has no ambience`);
+    assert.ok(existsSync(`assets/audio/${d.ambience}.m4a`), `${d.ambience}.m4a missing`);
+  }
+  assert.equal(deskById('paris').ambience, 'Paris_Street_Morning');
+});
