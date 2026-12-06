@@ -18,7 +18,6 @@ function built() {
     out[name] = {
       ...p,
       events: p.events.map(e => ({ ...e, intensity: clamp(e.intensity * iS), sharpness: clamp(e.sharpness + sS) })),
-      ...(p.curves ? { curves: p.curves.map(cv => ({ ...cv, points: cv.points.map(([x, y]) => [x, cv.param === 'intensity' ? clamp(y * iS) : y]) })) } : {}),
     };
   }
   return out;

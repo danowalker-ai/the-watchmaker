@@ -80,3 +80,8 @@ test('pattern table covers the design map', () => {
   assert.deepEqual(Object.keys(PATTERNS).sort(), need.sort());
   assert.deepEqual(H.patternNames().sort(), need.sort());
 });
+test('curve points are 0..1 multipliers and are not scaled by strength', () => {
+  const b = fakeBridge(); H.initHaptics({ haptics: true, hapticStrength: 0.5 }, {}, b, fakeDoc());
+  assert.deepEqual(b.sent[0].patterns.repair_complete.curves, PATTERNS.repair_complete.curves);
+  for (const p of Object.values(PATTERNS)) for (const cv of p.curves || []) for (const [, y] of cv.points) assert.ok(y >= 0 && y <= 1);
+});

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<title>The Watchmaker — Haptics test</title>
+<link rel="stylesheet" href="css/game.css">
+<style>
+  body { touch-action: manipulation; }
+  #wrap { position: fixed; inset: 0; overflow-y: auto; touch-action: pan-y;
+    padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 16px); }
+  h1 { color: var(--gold); font-weight: 400; font-size: 24px; margin: 0 0 4px; }
+  p { margin: 0 0 14px; opacity: .75; font-style: italic; font-size: 15px; }
+  #status { font-size: 13px; opacity: .8; margin-bottom: 14px; }
+  .grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+  button { min-height: 52px; border-radius: 10px; border: 1px solid var(--brass); background: var(--petrol);
+    color: var(--ivory); font: 15px var(--serif); }
+  button:active { background: var(--viridian); }
+  #pad { margin-top: 18px; height: 220px; border-radius: 14px; border: 1px solid var(--brass);
+    background: linear-gradient(to top, var(--petrol), var(--burgundy)); display: grid; place-items: center;
+    text-align: center; touch-action: none; font-size: 15px; }
+</style></head>
+<body>
+<div id="wrap">
+  <h1>Haptics test</h1>
+  <p>Tap each moment to feel it. Then press and drag up on the pad.</p>
+  <div id="status"></div>
+  <div class="grid" id="grid"></div>
+  <div id="pad">Press and slide up<br>(press_build)</div>
+</div>
+<script type="module">
+import { initHaptics, feel, feelStart, feelUpdate, feelStop, patternNames } from './js/haptics.js';
+const inShell = !!window.webkit?.messageHandlers?.haptics;
+document.getElementById('status').textContent = inShell ? 'Running inside the iPhone app: haptics on.' : 'Plain browser: no haptics here, open this in the app.';
+initHaptics({ haptics: true, hapticStrength: 1 }, {});
+const grid = document.getElementById('grid');
+for (const n of patternNames()) {
+  const b = document.createElement('button'); b.textContent = n.replaceAll('_', ' ');
+  b.addEventListener('click', () => feel(n)); grid.append(b);
+}
+const pad = document.getElementById('pad'); let id = null, y0 = 0;
+pad.addEventListener('pointerdown', e => { pad.setPointerCapture(e.pointerId); y0 = e.clientY; feel('press_begin'); id = feelStart('press_build'); feelUpdate(id, 0.18, 0); });
+pad.addEventListener('pointermove', e => { if (id === null) return; const p = Math.max(0, Math.min(1, (y0 - e.clientY) / 180)); feelUpdate(id, 0.18 + p * 0.76, p * 0.3); });
+const end = release => { if (id === null) return; feelStop(id); id = null; if (release) feel('spring_bar_release'); };
+pad.addEventListener('pointerup', e => end((y0 - e.clientY) > 150));
+pad.addEventListener('pointercancel', () => end(false));
+</script>
+</body></html>
