@@ -146,3 +146,7 @@ svg [data-part=link][data-removable=true], svg [data-part=pin], svg [data-part=c
 .loose-links { width: 70px; display: grid; gap: 2px; filter: drop-shadow(0 6px 6px rgba(0,0,0,.5)); }
 .loose-links i { display: block; height: 30px; border-radius: 5px; background: linear-gradient(135deg, #e9edee, #a9b2b5 55%, #6f797c); }
 .watch-holder.on-wrist { background: radial-gradient(ellipse 46% 9% at 50% 52%, rgba(91,31,40,.55), transparent 70%); }
+.width-gauge { display: block; height: 12px; border-radius: 2px; background: linear-gradient(#e9edee, #8d9699); box-shadow: 0 0 0 1px rgba(0,0,0,.3); margin: 14px 0; }
+.choice.nofit { animation: nofit .4s ease; }
+@keyframes nofit { 20%, 60% { transform: translateX(-6px); } 40%, 80% { transform: translateX(6px); } }
+svg .loose-bar rect:last-child { stroke: #E8C773; stroke-width: 1.5; }

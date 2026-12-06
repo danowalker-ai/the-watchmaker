@@ -69,6 +69,11 @@ REPAIR_SCRIPTS = {
             ('drag', '[data-part=pin][data-i="4"]', 100, 0), ('drag', '[data-part=pin][data-i="5"]', 100, 0),
             ('dragto', '.loose-links', '.dish'), ('drag', '[data-part=pin][data-i="3"]', -100, 0),
             ('drag', '[data-part=clasp]', 0, -70), ('click', '.diamond')],
+    'r04': [('click', '[data-choice=w20]'), ('click', '[data-choice=w18]'), ('click', '[data-choice=leather_honey]'),
+            ('click', '[data-tool-slot=spring_bar_tool]'),
+            ('drag', '[data-part=spring_bar][data-end=top]', -90, 0), ('drag', '[data-part=spring_bar][data-end=bottom]', -90, 0),
+            ('dragto', '.new-strap[data-end=top]', '.slot[data-end=top]'), ('dragto', '.new-strap[data-end=bottom]', '.slot[data-end=bottom]'),
+            ('drag', '[data-part=spring_bar][data-end=top]', 90, 0), ('drag', '[data-part=spring_bar][data-end=bottom]', 90, 0)],
 }
 
 def scrub(pg, sel):

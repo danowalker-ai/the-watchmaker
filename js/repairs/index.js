@@ -3,6 +3,7 @@ import { h, tapOnce, diamond } from '../ui.js';
 import { R01 } from './r01-band.js';
 import { R02 } from './r02-protector.js';
 import { R03 } from './r03-bracelet.js';
+import { R04 } from './r04-strap.js';
 
 const stub = id => ({
   id,
@@ -13,4 +14,4 @@ const stub = id => ({
   } }],
 });
 
-export const REPAIRS = { r01: R01, r02: R02, r03: R03, r04: stub('r04'), r05: stub('r05') };
+export const REPAIRS = { r01: R01, r02: R02, r03: R03, r04: R04, r05: stub('r05') };

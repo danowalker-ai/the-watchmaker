@@ -132,7 +132,12 @@ function roundFront(spec, opts) {
   const r = spec.type === 'dress' ? 62 : 74;
   let out = '';
   if (spec.type === 'steel') out += bracelet({ ...opts, spec });
-  else if (opts.strap !== 'removed') out += part('strap', strapPiece('top', opts.strapKind || spec.strap, spec.type === 'dress' ? 46 : 56, 0, CY - r * 0.78 - 26) + strapPiece('bottom', opts.strapKind || spec.strap, spec.type === 'dress' ? 46 : 56, CY + r * 0.78 + 26, H));
+  else {
+    const ends = opts.strapEnds || {}, kind = opts.strapKind || spec.strap, sw = spec.type === 'dress' ? 46 : 56;
+    const on = end => opts.strap !== 'removed' && ends[end] !== 'removed';
+    if (on('top')) out += part('strap', strapPiece('top', kind, sw, 0, CY - r * 0.78 - 26), ' data-end="top"');
+    if (on('bottom')) out += part('strap', strapPiece('bottom', kind, sw, CY + r * 0.78 + 26, H), ' data-end="bottom"');
+  }
   out += roundCase(spec, r);
   if (spec.type !== 'steel') {
     const sb = opts.springBars || {};
