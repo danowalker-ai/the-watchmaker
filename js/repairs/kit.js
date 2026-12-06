@@ -33,11 +33,11 @@ export function push(ctx, el, vector, opts = {}) {
       vector,
       onStart() {
         ctx.feel('press_begin'); if (delicate) ctx.duck(true);
-        id = ctx.feelStart(buildName); ctx.feelUpdate(id, 0.18, 0);
+        id = ctx.feelStart(buildName); ctx.feelUpdate(id, 0.35, 0);
         move.style.transition = 'none'; passed = new Set();
       },
       onProgress(p) {
-        ctx.feelUpdate(id, 0.18 + p * 0.76, p * 0.3);
+        ctx.feelUpdate(id, 0.35 + p * 0.65, p * 0.3);
         move.style.transform = `translate(${vector.x * p * follow}px, ${vector.y * p * follow}px)`;
         ticks.forEach((t, i) => { if (p >= t && !passed.has(i)) { passed.add(i); ctx.feel('snap_guide'); } });
       },
@@ -125,14 +125,14 @@ export function scrub(ctx, el, { needed = 1400, pattern = 'screen_wipe', sound, 
     el.addEventListener('pointerdown', e => {
       last = { x: e.clientX, y: e.clientY }; lastT = performance.now();
       try { el.setPointerCapture(e.pointerId); } catch {}
-      id = ctx.feelStart(pattern); ctx.feelUpdate(id, 0.2, 0);
+      id = ctx.feelStart(pattern); ctx.feelUpdate(id, 0.4, 0);
     });
     el.addEventListener('pointermove', e => {
       if (!last) return;
       const d = Math.hypot(e.clientX - last.x, e.clientY - last.y), now = performance.now();
       const speed = d / Math.max(8, now - lastT);
       last = { x: e.clientX, y: e.clientY }; lastT = now; dist += d;
-      ctx.feelUpdate(id, Math.min(1, 0.2 + speed * 0.6), 0);
+      ctx.feelUpdate(id, Math.min(1, 0.4 + speed * 0.6), 0);
       if (sound && dist - soundAt > 260) { soundAt = dist; ctx.playSfx(sound); }
       const p = Math.min(1, dist / needed); onProgress?.(p);
       if (p >= 1) { up(); resolve(); last = null; dist = -Infinity; }
