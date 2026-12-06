@@ -15,7 +15,7 @@ export const DESKS = [
     master: { name: 'Monsieur Jules Perret', letter: `In this valley we say a watch is a winter's patience made small. You will start with simple things: straps, glass, batteries. Do them slowly and well. Precision is only care, repeated.\n\n— Jules Perret, maître horloger` },
   },
   {
-    id: 'english', ambience: 'College_Town_Afternoon', short: 'An English college town', name: 'The College Town Workshop', place: 'An old English college town',
+    id: 'english', ambience: 'College_Town_Afternoon', ambienceEvening: 'College_Town_Evening', short: 'An English college town', name: 'The College Town Workshop', place: 'An old English college town',
     blurb: 'Oak beams, Morris wallpaper and leaded glass toward the spires.',
     img: 'assets/img/desk-english.webp', w: 1126, h: 1295,
     spots: { desk: { x: 40, y: 62, w: 34, h: 8 }, journal: { x: 80, y: 47, w: 9, h: 9 }, clock: { x: 82, y: 35, w: 7, h: 7 }, research: { x: 62, y: 30, w: 14, h: 8 } },
