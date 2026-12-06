@@ -69,8 +69,8 @@ export const R05 = {
       await sleep(350);
       holder.classList.add('running');
       ctx.bench.prompt('The seconds hand steps forward again.');
-      ctx.feel('seconds_start'); ctx.playSfx('Timegrapher_ticks');
-      await confirm(ctx, 'It’s ticking');
+      ctx.feel('seconds_start');
+      await sleep(1600);
     } },
   ],
 };

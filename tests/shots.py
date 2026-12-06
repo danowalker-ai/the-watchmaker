@@ -103,6 +103,7 @@ def repair(p, base, rid):
     b = p.chromium.launch()
     pg = b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=True)
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.on('dialog', lambda d: (errs.append('browser dialog: ' + d.message), d.dismiss()))
     pg.goto(base + '/index.html')
     pg.evaluate("""j => { const s = { version: 1, jobIndex: j, loopStep: 'repair', repairStep: 0, tally: 0, journal: [],
       settings: { music: 1, ambience: 1, effects: 1, haptics: true, hapticStrength: 1, reducedMotion: true }, tuning: {} };
@@ -116,7 +117,7 @@ def repair(p, base, rid):
         elif act[0] == 'click': pg.click(act[1]); pg.wait_for_timeout(450)
         elif act[0] == 'scrub': scrub(pg, act[1])
         elif act[0] == 'sweep': sweep(pg, act[1])
-    pg.wait_for_timeout(800)
+    pg.wait_for_timeout(2400)
     pg.screenshot(path=os.path.join(OUT, f'{rid}-end.png'))
     saved = pg.evaluate("JSON.parse(localStorage.getItem('watchmaker.save'))")
     b.close()
