@@ -73,6 +73,8 @@ export function createAudio(settings, makeCtx = () => new (globalThis.AudioConte
     buses,
     async unlockAudio() {
       if (!ctx || unlocked) return;
+      // Inside the tap: play one silent sample (older iOS needs it), then resume.
+      try { const b = ctx.createBuffer(1, 1, 22050), src = ctx.createBufferSource(); src.buffer = b; src.connect(ctx.destination); src.start(0); } catch {}
       try { await ctx.resume(); } catch {}
       unlocked = true;
       for (const [bus, name] of Object.entries(pending)) {

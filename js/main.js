@@ -26,9 +26,8 @@ initHaptics(state.settings, state.tuning);
 initAudio(state.settings);
 preloadAudio(['Paper_envelope_open', 'Tool_pickup', 'Clasp_close', 'Completion_chime', 'Case_press', 'Timegrapher_ticks']);
 
-// iOS unlocks audio on the first touch; the touch itself still counts.
-document.addEventListener('pointerdown', function first() {
-  document.removeEventListener('pointerdown', first, true);
+// iOS unlocks audio when the first tap lifts; the tap itself still does its normal job.
+import('./unlock.js').then(({ onFirstActivation }) => onFirstActivation(document, () => {
   unlockAudio().then(() => {
     playPlaylist(['Workshop_in_Morning_Light', 'Morning_at_the_Bench', 'Workshop_of_Light', 'Quiet_Mechanisms', 'Watchmakers_Calm', 'Hands_of_Time', 'Antique_Hour', 'Antique_Workshop_Light', 'Chronicles_of_Time', 'Twilight_in_Paris'], { repeats: 2, fade: 2.5 });
     playAmbience(ambienceFor(deskById(state.desk)));
@@ -38,7 +37,7 @@ document.addEventListener('pointerdown', function first() {
     playLayer('stove', stoveLayer(seasonOf(undefined, state.settings.season)));
     setWeather(weatherFor(seasonOf(undefined, state.settings.season), state.settings.weather));
   });
-}, true);
+}));
 
 // If we stopped between jobs, the next envelope is already waiting.
 if (state.loopStep === 'done' && !isFinished(state)) { state = nextStep(state); save(); }
