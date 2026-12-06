@@ -8,7 +8,7 @@ export const DESKS = [
     master: { name: 'Madame Céleste Arnaud', letter: `Welcome to the atelier. The bench by the window is yours now. Paris will bring you its watches the way it brings everything: with a story and a little drama. Listen to both. Mend what you are given, and give it back better than it came.\n\n— Céleste Arnaud, Maîtresse Horlogère` },
   },
   {
-    id: 'swiss', ambience: 'Rain_on_Window', short: 'The Swiss Jura', name: 'The Jura Workshop', place: 'A watchmaking village in the Swiss Jura',
+    id: 'swiss', ambience: 'Jura_Village_Morning', ambienceEvening: 'Jura_Evening', short: 'The Swiss Jura', name: 'The Jura Workshop', place: 'A watchmaking village in the Swiss Jura',
     blurb: 'Ginkgo glass, blue enamel and church spires across the valley.',
     img: 'assets/img/desk-swiss.webp', w: 1210, h: 1238,
     spots: { desk: { x: 50, y: 55, w: 34, h: 8 }, journal: { x: 68, y: 36, w: 9, h: 10 }, clock: { x: 79, y: 38, w: 8, h: 8 }, research: { x: 10, y: 35, w: 10, h: 14 } },

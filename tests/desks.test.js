@@ -41,5 +41,7 @@ test('ambience follows the time of day when an evening track exists', async () =
   assert.equal(ambienceFor(paris, 17), 'Paris_Street_Morning');
   assert.equal(ambienceFor(paris, 18), 'Paris_Evening');
   assert.equal(ambienceFor(paris, 2), 'Paris_Evening');
-  assert.equal(ambienceFor(swiss, 21), swiss.ambience);
+  assert.equal(ambienceFor(swiss, 8), 'Jura_Village_Morning');
+  assert.equal(ambienceFor(swiss, 21), 'Jura_Evening');
+  for (const d of DESKS) if (d.ambienceEvening) assert.ok((await import('node:fs')).existsSync(`assets/audio/${d.ambienceEvening}.m4a`));
 });
