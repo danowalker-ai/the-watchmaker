@@ -50,7 +50,21 @@ function indices(r, color, style) {
   return out;
 }
 
+const STRAP_PHOTO = { leather_honey: 'HoneyLeather', leather_tan: 'HoneyLeather', leather_oxblood: 'OxbloodLeather',
+  leather_navy: 'NavyLeather', black_leather: 'BlackLeather', worn_canvas: 'WornCanvas' };
+
+/** Photo strap half: scaled so its lug end is `width` wide, anchored at the lug end. */
+function photoStrap(end, kind, width, from, to) {
+  const name = `Strap_${STRAP_PHOTO[kind]}_${end === 'top' ? 'Top' : 'Bottom'}`, p = PHOTOS[name];
+  if (!STRAP_PHOTO[kind] || !p) return '';
+  const k = width / p.bw, w = p.w * k, h = p.h * k;
+  const y = end === 'top' ? Math.max(from, to) - h : Math.min(from, to);
+  return `<image href="${PHOTO_BASE}${name}.webp" x="${(CX - w / 2).toFixed(2)}" y="${y.toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}"/>`;
+}
+
 function strapPiece(end, kind, width, from, to) {
+  const photo = photoStrap(end, kind, width, from, to);
+  if (photo) return photo;
   const [a, b] = STRAP[kind] || STRAP.black_leather;
   const x = CX - width / 2, y = Math.min(from, to), h = Math.abs(to - from);
   const holes = end === 'bottom'
@@ -148,7 +162,9 @@ function roundFront(spec, opts) {
     if (on('bottom')) out += part('strap', strapPiece('bottom', kind, sw, CY + r * 0.78 + 26, H), ' data-end="bottom"');
   }
   const photoDress = spec.type === 'dress' && has('Head_Dress_Front');
-  out += photoDress ? part('case', photoCircle('Head_Dress_Front', CX, CY, r + 2)) : roundCase(spec, r);
+  const photoSteel = spec.type === 'steel' && has('Head_Steel_Front');
+  out += photoDress ? part('case', photoCircle('Head_Dress_Front', CX, CY, r + 2))
+    : photoSteel ? part('case', photoCircle('Head_Steel_Front', CX, CY, r + 8)) : roundCase(spec, r);
   if (spec.type !== 'steel') {
     const sb = opts.springBars || {};
     for (const [end, y] of [['top', CY - r * 0.78 - 20], ['bottom', CY + r * 0.78 + 20]]) {
@@ -159,7 +175,8 @@ function roundFront(spec, opts) {
   if (photoDress) {
     out += photoHand('Hands_Dress_Hour', CX, CY, r * 0.5, -55) + photoHand('Hands_Dress_Minute', CX, CY, r * 0.78, 54)
       + part('seconds_hand', `<g class="sec" style="transform-origin:${CX}px ${CY}px">${photoHand('Hands_Dress_Seconds', CX, CY, r * 0.82, 0)}</g>`);
-  } else out += dialFor(spec, r);
+  } else if (photoSteel) out += hands(r, '#2b3134');
+  else out += dialFor(spec, r);
   out += `<circle cx="${CX - r * 0.35}" cy="${CY - r * 0.4}" r="${r * 0.5}" fill="#fff" opacity=".07"/>`; // crystal glint
   if (spec.condition === 'patinated') out += `<circle cx="${CX}" cy="${CY}" r="${r}" fill="#B58E47" opacity=".08"/>`;
   return out;

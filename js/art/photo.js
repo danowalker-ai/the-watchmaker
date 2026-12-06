@@ -84,6 +84,67 @@ export const PHOTOS = {
  "Tool_CasePress": {
   "w": 724,
   "h": 759
+ },
+ "Head_Steel_Front": {
+  "w": 686,
+  "h": 818,
+  "cx": 340.0,
+  "cy": 385,
+  "r": 340.0
+ },
+ "Tool_CaseKnife": {
+  "w": 792,
+  "h": 745
+ },
+ "Strap_HoneyLeather_Top": {
+  "w": 116,
+  "h": 386,
+  "bw": 111.0
+ },
+ "Strap_HoneyLeather_Bottom": {
+  "w": 89,
+  "h": 528,
+  "bw": 88.0
+ },
+ "Strap_OxbloodLeather_Top": {
+  "w": 115,
+  "h": 384,
+  "bw": 114.0
+ },
+ "Strap_OxbloodLeather_Bottom": {
+  "w": 94,
+  "h": 531,
+  "bw": 93.0
+ },
+ "Strap_NavyLeather_Top": {
+  "w": 118,
+  "h": 386,
+  "bw": 114.0
+ },
+ "Strap_NavyLeather_Bottom": {
+  "w": 100,
+  "h": 543,
+  "bw": 99.0
+ },
+ "Strap_BlackLeather_Top": {
+  "w": 107,
+  "h": 372,
+  "bw": 103.0
+ },
+ "Strap_BlackLeather_Bottom": {
+  "w": 95,
+  "h": 533,
+  "bw": 93.0
+ },
+ "Strap_WornCanvas_Top": {
+  "w": 104,
+  "h": 318,
+  "bw": 96.0
+ },
+ "Strap_WornCanvas_Bottom": {
+  "w": 96,
+  "h": 392,
+  "bw": 93.0
  }
 };
 
