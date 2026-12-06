@@ -1,0 +1,13 @@
+:root {
+  --slate: #0F1E26; --petrol: #1F3B3A; --viridian: #2E5D54; --ivory: #E6DCC3; --brass: #B58E47;
+  --burgundy: #5B1F28; --gold: #E8C773; --copper: #C17A4A; --enamel: #5BA4C6; --celadon: #A7D2C4; --red: #A4483A;
+  --serif: "Iowan Old Style", "Palatino", Georgia, serif;
+}
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; background: var(--slate); color: var(--ivory); font-family: var(--serif);
+  overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none; touch-action: none; }
+#stage { position: fixed; inset: 0; overflow: hidden;
+  padding: env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left); }
+.title { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+.title h1 { font-weight: 400; letter-spacing: .08em; color: var(--gold); margin: 0; font-size: 34px; }
+.title p { color: var(--ivory); opacity: .7; font-style: italic; margin: 8px 0 0; }
