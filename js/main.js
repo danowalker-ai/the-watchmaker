@@ -27,7 +27,7 @@ preloadAudio(['Paper_envelope_open', 'Tool_pickup', 'Clasp_close', 'Completion_c
 document.addEventListener('pointerdown', function first() {
   document.removeEventListener('pointerdown', first, true);
   unlockAudio().then(() => {
-    playPlaylist(['Workshop_in_Morning_Light', 'Morning_at_the_Bench', 'Workshop_of_Light', 'Quiet_Mechanisms', 'Watchmakers_Calm', 'Hands_of_Time', 'Antique_Hour', 'Antique_Workshop_Light', 'Twilight_in_Paris'], { repeats: 2, fade: 2.5 });
+    playPlaylist(['Workshop_in_Morning_Light', 'Morning_at_the_Bench', 'Workshop_of_Light', 'Quiet_Mechanisms', 'Watchmakers_Calm', 'Hands_of_Time', 'Antique_Hour', 'Antique_Workshop_Light', 'Chronicles_of_Time', 'Twilight_in_Paris'], { repeats: 2, fade: 2.5 });
     playAmbience('Rain_on_Window');
   });
 }, true);
