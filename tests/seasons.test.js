@@ -18,3 +18,12 @@ test('spring birdsong plays by day only; seasons without sounds are silent', () 
   assert.equal(seasonLayer('spring', 21), null);
   assert.equal(seasonLayer('winter', 9), null);
 });
+test('summer afternoon plays by day', () => {
+  assert.equal(seasonLayer('summer', 14), 'Summer_Afternoon');
+  assert.equal(seasonLayer('summer', 23), null);
+});
+test('every season sound file exists', async () => {
+  const { existsSync } = await import('node:fs');
+  const { SOUND_FILES } = await import('../js/seasons.js');
+  for (const f of SOUND_FILES) assert.ok(existsSync(`assets/audio/${f}.m4a`), f);
+});

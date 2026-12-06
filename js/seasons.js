@@ -6,7 +6,9 @@ export const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
 // day: 6 am to 6 pm; night: the rest. Seasons without a sound yet stay silent.
 const SOUNDS = {
   spring: { day: 'Spring_Birdsong' },
+  summer: { day: 'Summer_Afternoon' },
 };
+export const SOUND_FILES = Object.values(SOUNDS).flatMap(s => Object.values(s));
 
 export function seasonOf(month = new Date().getMonth(), choice = 'calendar') {
   return SEASONS.includes(choice) ? choice : BY_MONTH[month];
