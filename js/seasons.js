@@ -8,8 +8,9 @@ const SOUNDS = {
   spring: { day: 'Spring_Birdsong' },
   summer: { day: 'Summer_Afternoon' },
   autumn: { day: 'Autumn_Wind_Leaves' },
+  winter: { day: 'Winter_Hush', night: 'Winter_Hush' },
 };
-export const SOUND_FILES = Object.values(SOUNDS).flatMap(s => Object.values(s));
+export const SOUND_FILES = [...new Set(Object.values(SOUNDS).flatMap(s => Object.values(s)))];
 
 export function seasonOf(month = new Date().getMonth(), choice = 'calendar') {
   return SEASONS.includes(choice) ? choice : BY_MONTH[month];

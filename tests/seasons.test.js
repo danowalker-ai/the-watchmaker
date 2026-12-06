@@ -16,7 +16,7 @@ test('a chosen season overrides the calendar', () => {
 test('spring birdsong plays by day only; seasons without sounds are silent', () => {
   assert.equal(seasonLayer('spring', 9), 'Spring_Birdsong');
   assert.equal(seasonLayer('spring', 21), null);
-  assert.equal(seasonLayer('winter', 9), null);
+  assert.equal(seasonLayer('winter', 9), 'Winter_Hush');
 });
 test('summer afternoon plays by day', () => {
   assert.equal(seasonLayer('summer', 14), 'Summer_Afternoon');
@@ -30,4 +30,8 @@ test('every season sound file exists', async () => {
 test('autumn wind and leaves play by day', () => {
   assert.equal(seasonLayer('autumn', 10), 'Autumn_Wind_Leaves');
   assert.equal(seasonLayer('autumn', 22), null);
+});
+test('winter hush plays day and night', () => {
+  assert.equal(seasonLayer('winter', 9), 'Winter_Hush');
+  assert.equal(seasonLayer('winter', 23), 'Winter_Hush');
 });
