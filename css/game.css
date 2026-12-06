@@ -138,3 +138,11 @@ svg .sec { transform-box: view-box; }
 .film-press.laid { box-shadow: 0 0 0 1px rgba(255,255,255,.18); }
 .bubble { position: absolute; width: 16px; height: 16px; margin: -8px; border-radius: 50%; background: radial-gradient(circle at 35% 35%, rgba(255,255,255,.7), rgba(255,255,255,.12) 60%); box-shadow: 0 0 0 1px rgba(255,255,255,.35); transition: transform .25s, opacity .25s; }
 .bubble.gone { transform: scale(.2); opacity: 0; }
+svg [data-part=link].marked rect:first-child { stroke: #E8C773; stroke-width: 2.5; }
+svg [data-part=link][data-removable=true], svg [data-part=pin], svg [data-part=clasp] { cursor: pointer; }
+.dish { width: 92px; height: 92px; border-radius: 50%; background: radial-gradient(circle at 45% 40%, #d8dde0, #8f989b 60%, #5d5b57); box-shadow: inset 0 4px 10px rgba(0,0,0,.45), 0 4px 10px rgba(0,0,0,.4); }
+.dish.hot { box-shadow: inset 0 4px 10px rgba(0,0,0,.45), 0 0 0 3px rgba(232,199,115,.7); }
+.dish.full::after { content: ''; position: absolute; left: 30px; top: 34px; width: 34px; height: 24px; border-radius: 5px; background: linear-gradient(#e9edee, #8d9699); }
+.loose-links { width: 70px; display: grid; gap: 2px; filter: drop-shadow(0 6px 6px rgba(0,0,0,.5)); }
+.loose-links i { display: block; height: 30px; border-radius: 5px; background: linear-gradient(135deg, #e9edee, #a9b2b5 55%, #6f797c); }
+.watch-holder.on-wrist { background: radial-gradient(ellipse 46% 9% at 50% 52%, rgba(91,31,40,.55), transparent 70%); }

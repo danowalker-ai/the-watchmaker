@@ -76,24 +76,24 @@ function dialFor(spec, r) {
 }
 
 function bracelet(opts) {
-  // Top run: 5 links. Bottom run: 7 links, the last 3 removable (marked with tiny arrows), then the clasp.
-  const lw = 66, lh = 30, removed = opts.linksRemoved || 0, pinsOut = new Set(opts.pinsOut || []);
+  // Top run: 5 links. Bottom run: 6 links, the last 3 removable (marked with tiny arrows), then the clasp.
+  const lw = 66, lh = 26, removed = opts.linksRemoved ?? opts.spec?.linksRemoved ?? 0, pinsOut = new Set(opts.pinsOut || []);
   let out = '';
   for (let i = 0; i < 5; i++) {
-    const y = CY - 100 - (i + 1) * lh;
+    const y = CY - 88 - (i + 1) * lh;
     out += part('link', `<rect x="${CX - lw / 2}" y="${y}" width="${lw}" height="${lh - 2}" rx="5" fill="url(#m${uid})"/><rect x="${CX - 12}" y="${y}" width="24" height="${lh - 2}" fill="#fff" opacity=".16"/>`, ` data-run="top" data-i="${i}"`);
   }
-  const bottom = 7 - removed;
+  const bottom = 6 - removed;
   for (let i = 0; i < bottom; i++) {
-    const y = CY + 100 + i * lh, removable = i >= bottom - (3 - removed) && i < bottom;
+    const y = CY + 86 + i * lh, removable = i >= bottom - (3 - removed) && i < bottom;
     out += part('link', `<rect x="${CX - lw / 2}" y="${y}" width="${lw}" height="${lh - 2}" rx="5" fill="url(#m${uid})"/><rect x="${CX - 12}" y="${y}" width="24" height="${lh - 2}" fill="#fff" opacity=".16"/>`
-      + (removable ? `<path d="M ${CX - lw / 2 - 9} ${y + 14} l 6 -4 l 0 8 z" fill="#E8C773"/>` : ''), ` data-run="bottom" data-i="${i}" data-removable="${removable}"`);
+      + (removable ? `<path d="M ${CX - lw / 2 - 12} ${y + 13} l 9 -6 l 0 12 z" fill="#E8C773"/>` : ''), ` data-run="bottom" data-i="${i}" data-removable="${removable}"`);
     if (removable) {
-      const pinY = y + lh - 1, out_ = pinsOut.has(i);
-      out += part('pin', hit(CX + lw / 2 - 10, pinY - 10, 20, 20) + `<circle cx="${CX + lw / 2 + (out_ ? 26 : 2)}" cy="${pinY}" r="3.4" fill="#d8dde0" stroke="#5d5b57"/>`, ` data-i="${i}"`);
+      const pinY = y + 1, out_ = pinsOut.has(i);
+      out += part('pin', hit(CX + lw / 2 - 10, pinY - 10, 20, 20) + `<circle cx="${CX + lw / 2 + (out_ ? 26 : 3)}" cy="${pinY}" r="4.5" fill="#d8dde0" stroke="#5d5b57"/>`, ` data-i="${i}"`);
     }
   }
-  const cy = CY + 100 + bottom * lh;
+  const cy = CY + 86 + bottom * lh;
   out += part('clasp', hit(CX - lw / 2, cy, lw, 34) + `<rect x="${CX - lw / 2 - 2}" y="${cy}" width="${lw + 4}" height="34" rx="7" fill="url(#m${uid})" stroke="#5d5b57" stroke-opacity=".5"/><rect x="${CX - 18}" y="${cy + 12}" width="36" height="10" rx="5" fill="#000" opacity=".18"/>`);
   return out;
 }
@@ -131,7 +131,7 @@ function screenFace(round) {
 function roundFront(spec, opts) {
   const r = spec.type === 'dress' ? 62 : 74;
   let out = '';
-  if (spec.type === 'steel') out += bracelet(opts);
+  if (spec.type === 'steel') out += bracelet({ ...opts, spec });
   else if (opts.strap !== 'removed') out += part('strap', strapPiece('top', opts.strapKind || spec.strap, spec.type === 'dress' ? 46 : 56, 0, CY - r * 0.78 - 26) + strapPiece('bottom', opts.strapKind || spec.strap, spec.type === 'dress' ? 46 : 56, CY + r * 0.78 + 26, H));
   out += roundCase(spec, r);
   if (spec.type !== 'steel') {

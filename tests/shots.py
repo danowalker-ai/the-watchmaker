@@ -64,6 +64,11 @@ REPAIR_SCRIPTS = {
     'r02': [('click', '[data-tool-slot=cloth]'), ('scrub', '.scrub-pad'),
             ('click', '[data-tool-slot=blower]'), ('click', '[data-tool-slot=blower]'), ('click', '[data-tool-slot=blower]'),
             ('dragto', '.film', '.film-slot'), ('drag', '.film-press', 0, 80), ('sweep', '.bubble')],
+    'r03': [('click', '[data-part=link][data-run=bottom][data-i="4"]'), ('click', '[data-part=link][data-run=bottom][data-i="5"]'),
+            ('click', '[data-tool-slot=pin_pusher]'),
+            ('drag', '[data-part=pin][data-i="4"]', 100, 0), ('drag', '[data-part=pin][data-i="5"]', 100, 0),
+            ('dragto', '.loose-links', '.dish'), ('drag', '[data-part=pin][data-i="3"]', -100, 0),
+            ('drag', '[data-part=clasp]', 0, -70), ('click', '.diamond')],
 }
 
 def scrub(pg, sel):

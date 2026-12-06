@@ -31,5 +31,5 @@ export function isFinished(state) {
 /** The watch as it leaves the bench: the original, plus whatever the repair changed. */
 export function finishedWatch(job, state) {
   const d = state.repairData || {};
-  return { ...job.watch, strap: d.band || d.strap || job.watch.strap };
+  return { ...job.watch, strap: d.band || d.strap || job.watch.strap, linksRemoved: d.linksRemoved || 0 };
 }

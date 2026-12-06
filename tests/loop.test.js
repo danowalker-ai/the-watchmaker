@@ -56,3 +56,10 @@ test('finishedWatch carries the chosen band or strap', async () => {
   assert.equal(finishedWatch(job, {}).strap, job.watch.strap);
   assert.equal(finishedWatch(JOBS[3], { repairData: { strap: 'leather_honey' } }).strap, 'leather_honey');
 });
+test('finishedWatch carries removed links into the drawing', async () => {
+  const { finishedWatch } = await import('../js/loop.js');
+  const { watchSVG } = await import('../js/art/watch.js');
+  const w = finishedWatch(JOBS[2], { repairData: { linksRemoved: 2 } });
+  const n = s => (s.match(/data-part="link"/g) || []).length;
+  assert.equal(n(watchSVG(w)), n(watchSVG(JOBS[2].watch)) - 2);
+});
