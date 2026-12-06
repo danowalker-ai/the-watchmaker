@@ -1,7 +1,7 @@
 import { loadSave, writeSave } from './save.js';
 import { nextStep, currentJob, isFinished, finishedWatch } from './loop.js';
 import { initHaptics, feel, feelStart, feelUpdate, feelStop, feelStopAll } from './haptics.js';
-import { initAudio, unlockAudio, playMusic, playAmbience, playSfx, duck, preloadAudio } from './audio.js';
+import { initAudio, unlockAudio, playPlaylist, playAmbience, playSfx, duck, preloadAudio } from './audio.js';
 import { makePress, makeDrag } from './gesture.js';
 import { runRepair } from './repair-engine.js';
 import { REPAIRS } from './repairs/index.js';
@@ -24,7 +24,10 @@ preloadAudio(['Paper_envelope_open', 'Tool_pickup', 'Clasp_close', 'Completion_c
 // iOS unlocks audio on the first touch; the touch itself still counts.
 document.addEventListener('pointerdown', function first() {
   document.removeEventListener('pointerdown', first, true);
-  unlockAudio().then(() => { playMusic('Morning_at_the_Bench'); playAmbience('Rain_on_Window'); });
+  unlockAudio().then(() => {
+    playPlaylist(['Morning_at_the_Bench', 'Quiet_Mechanisms', 'Twilight_in_Paris'], { repeats: 2, fade: 2.5 });
+    playAmbience('Rain_on_Window');
+  });
 }, true);
 
 // If we stopped between jobs, the next envelope is already waiting.

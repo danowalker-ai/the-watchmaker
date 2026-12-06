@@ -17,11 +17,11 @@ const db = d => Math.pow(10, d / 20);
 const settings = { music: 1, ambience: 0.5, effects: 1 };
 const tick = () => new Promise(r => setTimeout(r, 5));
 
-test('bus gains start at the brief levels times settings', () => {
+test('bus gains start at the phone-tuned levels times settings', () => {
   const ctx = stubCtx(); const a = createAudio(settings, () => ctx, fetcher);
-  assert.ok(Math.abs(a.buses.music.gain.value - db(-18)) < 1e-9);
-  assert.ok(Math.abs(a.buses.ambience.gain.value - db(-24) * 0.5) < 1e-9);
-  assert.ok(Math.abs(a.buses.effects.gain.value - db(-12)) < 1e-9);
+  assert.ok(Math.abs(a.buses.music.gain.value - db(-12)) < 1e-9);
+  assert.ok(Math.abs(a.buses.ambience.gain.value - db(-18) * 0.5) < 1e-9);
+  assert.ok(Math.abs(a.buses.effects.gain.value - db(-8)) < 1e-9);
 });
 test('duck ramps music to 0.6x within 0.3 s and back', () => {
   const ctx = stubCtx(); const a = createAudio(settings, () => ctx, fetcher);
@@ -49,10 +49,26 @@ test('missing sound does not throw', async () => {
 test('setBus changes the level', () => {
   const ctx = stubCtx(); const a = createAudio(settings, () => ctx, fetcher);
   a.setBus('effects', 0.5);
-  assert.ok(Math.abs(a.buses.effects.gain.value - db(-12) * 0.5) < 1e-9);
+  assert.ok(Math.abs(a.buses.effects.gain.value - db(-8) * 0.5) < 1e-9);
 });
 test('no AudioContext available means silent no-ops', async () => {
   const a = createAudio(settings, () => { throw new Error('no audio'); }, fetcher);
   await a.unlockAudio();
   assert.doesNotThrow(() => { a.playSfx('Clasp_close'); a.playMusic('x'); a.duck(true); a.setBus('music', 0); });
+});
+test('levels are loud enough for a phone speaker', () => {
+  const ctx = stubCtx(); const a = createAudio({ music: 1, ambience: 1, effects: 1 }, () => ctx, fetcher);
+  assert.ok(a.buses.music.gain.value >= db(-12) - 1e-9);
+  assert.ok(a.buses.effects.gain.value >= db(-8) - 1e-9);
+});
+test('a playlist moves to the next track and wraps around', async () => {
+  const ctx = stubCtx(); const a = createAudio(settings, () => ctx, fetcher);
+  await a.unlockAudio();
+  a.playPlaylist(['A', 'B', 'C'], { repeats: 1, fade: 0 });
+  await tick();
+  assert.match(ctx.started.at(-1).buffer.name, /A\.m4a$/);
+  a.nextTrack(); await tick();
+  assert.match(ctx.started.at(-1).buffer.name, /B\.m4a$/);
+  a.nextTrack(); a.nextTrack(); await tick();
+  assert.match(ctx.started.at(-1).buffer.name, /A\.m4a$/);
 });

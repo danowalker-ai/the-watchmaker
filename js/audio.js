@@ -1,6 +1,7 @@
-// Three buses (music, ambience, effects) at the brief's starting levels. iOS keeps audio
-// locked until a touch, so music and ambience asked for earlier wait and start on unlock.
-const LEVEL_DB = { music: -18, ambience: -24, effects: -12 };
+// Three buses (music, ambience, effects). Levels raised from the brief's starting mix after the
+// first phone test (too quiet on a phone speaker). iOS keeps audio locked until a touch, so music
+// and ambience asked for earlier wait and start on unlock. Music can rotate through a playlist.
+const LEVEL_DB = { music: -12, ambience: -18, effects: -8 };
 const DUCK = 0.6, DUCK_TIME = 0.3;
 const db = d => Math.pow(10, d / 20);
 
@@ -14,6 +15,7 @@ export function createAudio(settings, makeCtx = () => new (globalThis.AudioConte
   const loops = {};               // bus -> current source
   const pending = {};             // bus -> name asked for before unlock
   let unlocked = false, ducked = false;
+  let list = null, idx = 0, opts = { repeats: 2, fade: 2.5 }, timer = null, current = null;
 
   const target = bus => db(LEVEL_DB[bus]) * levels[bus] * (bus === 'music' && ducked ? DUCK : 1);
   if (ctx) for (const bus of Object.keys(LEVEL_DB)) {
@@ -38,6 +40,25 @@ export function createAudio(settings, makeCtx = () => new (globalThis.AudioConte
     });
   }
 
+  // Music plays through its own gain node so tracks can crossfade.
+  function playTrack(name) {
+    clearTimeout(timer);
+    load(name).then(buf => {
+      if (!buf || !list || list[idx] !== name) return;
+      const now = ctx.currentTime, g = ctx.createGain(), src = ctx.createBufferSource();
+      g.gain.value = opts.fade ? 0 : 1; g.connect(buses.music);
+      src.buffer = buf; src.loop = true; src.connect(g); src.start();
+      if (opts.fade) g.gain.linearRampToValueAtTime(1, now + opts.fade);
+      const old = current; current = { src, g };
+      if (old) {
+        try { old.g.gain.cancelScheduledValues(now); old.g.gain.setValueAtTime(old.g.gain.value, now); old.g.gain.linearRampToValueAtTime(0, now + (opts.fade || 0.01)); } catch {}
+        setTimeout(() => { try { old.src.stop(); } catch {} }, (opts.fade || 0) * 1000 + 50);
+      }
+      if (Number.isFinite(buf.duration) && list.length > 1) timer = setTimeout(next, buf.duration * opts.repeats * 1000 - opts.fade * 500);
+    });
+  }
+  function next() { if (!list) return; idx = (idx + 1) % list.length; playTrack(list[idx]); }
+
   function playLoop(bus, name) {
     if (!ctx) return;
     if (!unlocked) { pending[bus] = name; return; }
@@ -50,7 +71,9 @@ export function createAudio(settings, makeCtx = () => new (globalThis.AudioConte
       if (!ctx || unlocked) return;
       try { await ctx.resume(); } catch {}
       unlocked = true;
-      for (const [bus, name] of Object.entries(pending)) startLoop(bus, name);
+      for (const [bus, name] of Object.entries(pending)) {
+        if (bus === 'music') playTrack(name); else startLoop(bus, name);
+      }
       for (const k of Object.keys(pending)) delete pending[k];
     },
     playSfx(name) {
@@ -60,7 +83,14 @@ export function createAudio(settings, makeCtx = () => new (globalThis.AudioConte
         const s = ctx.createBufferSource(); s.buffer = buf; s.connect(buses.effects); s.start();
       });
     },
-    playMusic(name) { playLoop('music', name); },
+    playMusic(name) { this.playPlaylist([name]); },
+    playPlaylist(names, o = {}) {
+      if (!ctx) return;
+      list = [...names]; idx = 0; opts = { ...opts, ...o };
+      if (!unlocked) { pending.music = list[0]; return; }
+      playTrack(list[0]);
+    },
+    nextTrack: () => next(),
     playAmbience(name) { playLoop('ambience', name); },
     preload(names) { if (ctx) names.forEach(load); },
     setBus(bus, level) {
@@ -84,6 +114,7 @@ export function initAudio(settings) { audio = createAudio(settings); return audi
 export const unlockAudio = () => audio.unlockAudio();
 export const playSfx = n => audio.playSfx(n);
 export const playMusic = n => audio.playMusic(n);
+export const playPlaylist = (n, o) => audio.playPlaylist(n, o);
 export const playAmbience = n => audio.playAmbience(n);
 export const setBus = (b, l) => audio.setBus(b, l);
 export const duck = on => audio.duck(on);
