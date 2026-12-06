@@ -72,3 +72,18 @@ test('a playlist moves to the next track and wraps around', async () => {
   a.nextTrack(); a.nextTrack(); await tick();
   assert.match(ctx.started.at(-1).buffer.name, /A\.m4a$/);
 });
+test('full-length songs play once before moving on; short loops repeat', async () => {
+  const timers = []; const realSet = globalThis.setTimeout;
+  globalThis.setTimeout = (f, ms) => { timers.push(ms); return realSet(() => {}, 0); };
+  try {
+    const ctx = stubCtx();
+    ctx.decodeAudioData = ab => Promise.resolve({ name: ab.name, duration: ab.name.includes('Long') ? 180 : 26 });
+    const a = createAudio(settings, () => ctx, fetcher);
+    await a.unlockAudio();
+    a.playPlaylist(['Long', 'Short'], { repeats: 2, fade: 0 });
+    await new Promise(r => realSet(r, 5));
+    assert.equal(timers.at(-1), 180 * 1000);
+    a.nextTrack(); await new Promise(r => realSet(r, 5));
+    assert.equal(timers.at(-1), 26 * 2 * 1000);
+  } finally { globalThis.setTimeout = realSet; }
+});

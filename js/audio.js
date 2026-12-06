@@ -54,7 +54,9 @@ export function createAudio(settings, makeCtx = () => new (globalThis.AudioConte
         try { old.g.gain.cancelScheduledValues(now); old.g.gain.setValueAtTime(old.g.gain.value, now); old.g.gain.linearRampToValueAtTime(0, now + (opts.fade || 0.01)); } catch {}
         setTimeout(() => { try { old.src.stop(); } catch {} }, (opts.fade || 0) * 1000 + 50);
       }
-      if (Number.isFinite(buf.duration) && list.length > 1) timer = setTimeout(next, buf.duration * opts.repeats * 1000 - opts.fade * 500);
+      // Short loops (under a minute) play `repeats` times; full songs play once.
+      const times = buf.duration < 60 ? opts.repeats : 1;
+      if (Number.isFinite(buf.duration) && list.length > 1) timer = setTimeout(next, buf.duration * times * 1000 - opts.fade * 500);
     });
   }
   function next() { if (!list) return; idx = (idx + 1) % list.length; playTrack(list[idx]); }
