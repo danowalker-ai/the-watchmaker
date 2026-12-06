@@ -38,7 +38,7 @@ export function openSettings(root, store) {
   weatherSel.addEventListener('change', () => {
     store.set(updateSetting(store.get(), 'weather', weatherSel.value));
     const st = store.get().settings;
-    playLayer('weather', weatherLayer(seasonOf(undefined, st.season), st.weather));
+    dispatchEvent(new CustomEvent('watchmaker:weather', { detail: weatherLayer(seasonOf(undefined, st.season), st.weather) }));
     feel('snap_guide');
   });
   el.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
@@ -59,7 +59,7 @@ export function openSettings(root, store) {
     document.documentElement.classList.toggle('reduce-motion', st.reducedMotion);
     seasonSel.value = st.season; weatherSel.value = st.weather;
     playLayer('season', seasonLayer(seasonOf(undefined, st.season)));
-    playLayer('weather', weatherLayer(seasonOf(undefined, st.season), st.weather));
+    dispatchEvent(new CustomEvent('watchmaker:weather', { detail: weatherLayer(seasonOf(undefined, st.season), st.weather) }));
     el.querySelectorAll('input').forEach(inp => {
       const v = st[inp.dataset.key];
       if (inp.type === 'checkbox') inp.checked = !!v; else inp.value = v;

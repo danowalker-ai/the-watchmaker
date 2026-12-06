@@ -23,3 +23,13 @@ test('five rain sounds, all present', async () => {
   assert.equal(RAIN_SOUNDS.length, 5);
   for (const f of RAIN_SOUNDS) assert.ok(existsSync(`assets/audio/${f}.m4a`), f);
 });
+test('thunder only with rain, at unhurried random gaps, from four variations', async () => {
+  const { thunderPlan, THUNDER_SOUNDS } = await import('../js/weather.js');
+  const { existsSync } = await import('node:fs');
+  assert.equal(THUNDER_SOUNDS.length, 4);
+  for (const f of THUNDER_SOUNDS) assert.ok(existsSync(`assets/audio/${f}.m4a`), f);
+  assert.equal(thunderPlan(null, rng(0.5)), null);
+  const lo = thunderPlan('Gentle_Rain_Roof_1', rng(0, 0)), hi = thunderPlan('Gentle_Rain_Roof_1', rng(0.999, 0.999));
+  assert.equal(lo.delayMs, 45000); assert.ok(hi.delayMs <= 150000 && hi.delayMs > 140000);
+  assert.equal(lo.sound, THUNDER_SOUNDS[0]); assert.equal(hi.sound, THUNDER_SOUNDS.at(-1));
+});

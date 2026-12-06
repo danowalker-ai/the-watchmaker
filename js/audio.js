@@ -80,11 +80,11 @@ export function createAudio(settings, makeCtx = () => new (globalThis.AudioConte
       }
       for (const k of Object.keys(pending)) delete pending[k];
     },
-    playSfx(name) {
+    playSfx(name, bus = 'effects') {
       if (!ctx || !unlocked) return;   // a click arriving late would feel wrong; drop it
       load(name).then(buf => {
         if (!buf) return;
-        const s = ctx.createBufferSource(); s.buffer = buf; s.connect(buses.effects); s.start();
+        const s = ctx.createBufferSource(); s.buffer = buf; s.connect(buses[bus] || buses.effects); s.start();
       });
     },
     playMusic(name) { this.playPlaylist([name]); },
@@ -121,7 +121,7 @@ export function createAudio(settings, makeCtx = () => new (globalThis.AudioConte
 let audio = createAudio({}, () => { throw new Error('not initialised'); });
 export function initAudio(settings) { audio = createAudio(settings); return audio; }
 export const unlockAudio = () => audio.unlockAudio();
-export const playSfx = n => audio.playSfx(n);
+export const playSfx = (n, bus) => audio.playSfx(n, bus);
 export const playMusic = n => audio.playMusic(n);
 export const playPlaylist = (n, o) => audio.playPlaylist(n, o);
 export const playAmbience = n => audio.playAmbience(n);

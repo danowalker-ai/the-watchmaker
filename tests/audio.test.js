@@ -98,3 +98,11 @@ test('a season layer waits for unlock, plays on the ambience bus, and stops on n
   a.playLayer('season', null); await tick();
   assert.ok(stopped);
 });
+test('a one-shot can play on the ambience bus', async () => {
+  const ctx = stubCtx(); const a = createAudio(settings, () => ctx, fetcher);
+  await a.unlockAudio();
+  let target = null; const orig = ctx.createBufferSource.bind(ctx);
+  ctx.createBufferSource = () => { const s = orig(); s.connect = n => { target = n; }; return s; };
+  a.playSfx('Distant_Thunder_1', 'ambience'); await tick();
+  assert.equal(target, a.buses.ambience);
+});

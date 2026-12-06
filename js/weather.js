@@ -13,3 +13,13 @@ export function weatherLayer(season, choice = 'auto', rng = Math.random) {
   if (choice === 'rain') return pickRain(rng);
   return rng() < rainChance(season) ? pickRain(rng) : null;
 }
+
+export const THUNDER_SOUNDS = ['Distant_Thunder_1', 'Distant_Thunder_2', 'Distant_Thunder_3', 'Distant_Thunder_4'];
+
+/** While it rains: when the next soft roll of thunder comes (45-150 s away) and which one. */
+export function thunderPlan(rain, rng = Math.random) {
+  if (!rain) return null;
+  const delayMs = Math.round(45000 + rng() * 105000);
+  const sound = THUNDER_SOUNDS[Math.min(THUNDER_SOUNDS.length - 1, Math.floor(rng() * THUNDER_SOUNDS.length))];
+  return { delayMs, sound };
+}

@@ -3,7 +3,7 @@ import { nextStep, currentJob, isFinished, finishedWatch } from './loop.js';
 import { initHaptics, feel, feelStart, feelUpdate, feelStop, feelStopAll } from './haptics.js';
 import { initAudio, unlockAudio, playPlaylist, playAmbience, playLayer, playSfx, duck, preloadAudio } from './audio.js';
 import { seasonOf, seasonLayer } from './seasons.js';
-import { weatherLayer } from './weather.js';
+import { weatherLayer, thunderPlan } from './weather.js';
 import { makePress, makeDrag } from './gesture.js';
 import { runRepair } from './repair-engine.js';
 import { REPAIRS } from './repairs/index.js';
@@ -32,7 +32,7 @@ document.addEventListener('pointerdown', function first() {
     playPlaylist(['Workshop_in_Morning_Light', 'Morning_at_the_Bench', 'Workshop_of_Light', 'Quiet_Mechanisms', 'Watchmakers_Calm', 'Hands_of_Time', 'Antique_Hour', 'Antique_Workshop_Light', 'Chronicles_of_Time', 'Twilight_in_Paris'], { repeats: 2, fade: 2.5 });
     playAmbience(ambienceFor(deskById(state.desk)));
     playLayer('season', seasonLayer(seasonOf(undefined, state.settings.season)));
-    playLayer('weather', weatherLayer(seasonOf(undefined, state.settings.season), state.settings.weather));
+    setWeather(weatherLayer(seasonOf(undefined, state.settings.season), state.settings.weather));
   });
 }, true);
 
@@ -45,6 +45,20 @@ const doneJob = () => { const j = currentJob(state); return { ...j, watch: finis
 const modeFor = s => (isFinished(s) ? 'rest' : s.loopStep === 'envelope' ? 'envelope' : 'resume');
 
 let dio, bench;
+
+// Rain, and now and then a soft roll of distant thunder while it lasts.
+let thunderTimer = null;
+function setWeather(rain) {
+  playLayer('weather', rain);
+  clearTimeout(thunderTimer);
+  const next = () => {
+    const plan = thunderPlan(rain);
+    if (!plan) return;
+    thunderTimer = setTimeout(() => { if (!document.hidden) playSfx(plan.sound, 'ambience'); next(); }, plan.delayMs);
+  };
+  next();
+}
+globalThis.addEventListener?.('watchmaker:weather', e => setWeather(e.detail));
 const store = { get: () => state, set: s => { state = s; save(); } };
 
 async function pickApprenticeship() {
