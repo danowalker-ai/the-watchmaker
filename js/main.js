@@ -13,6 +13,7 @@ import { openJournal, openResearch } from './scenes/journal.js';
 import { openSettings } from './scenes/settings.js';
 import { chooseDesk, masterLetter } from './scenes/chooser.js';
 import { deskById, ambienceFor } from './desks.js';
+import { startChimes } from './clock.js';
 import { watchSVG } from './art/watch.js';
 import { toolSVG } from './art/tools.js';
 
@@ -32,6 +33,7 @@ document.addEventListener('pointerdown', function first() {
     playPlaylist(['Workshop_in_Morning_Light', 'Morning_at_the_Bench', 'Workshop_of_Light', 'Quiet_Mechanisms', 'Watchmakers_Calm', 'Hands_of_Time', 'Antique_Hour', 'Antique_Workshop_Light', 'Chronicles_of_Time', 'Twilight_in_Paris'], { repeats: 2, fade: 2.5 });
     playAmbience(ambienceFor(deskById(state.desk)));
     playLayer('room', deskById(state.desk).roomTone);
+    startChimes(() => playSfx(deskById(state.desk).chime, 'ambience'));
     playLayer('season', seasonLayer(seasonOf(undefined, state.settings.season)));
     playLayer('stove', stoveLayer(seasonOf(undefined, state.settings.season)));
     setWeather(weatherFor(seasonOf(undefined, state.settings.season), state.settings.weather));
@@ -76,7 +78,7 @@ function mountWorkshop() {
     desk: () => work(),
     journal: () => !busy && openJournal(stage, state),
     research: () => !busy && openResearch(stage, currentJob(state)),
-    clock: () => !busy && openSettings(stage, store),
+    clock: () => { if (busy) return; playSfx(deskById(state.desk).chime, 'ambience'); openSettings(stage, store); },
     back: () => backToBeginning(),
   }, deskById(state.desk));
   dio.setMode(modeFor(state));
