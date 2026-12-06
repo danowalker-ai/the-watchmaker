@@ -1,0 +1,58 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { createAudio } from '../js/audio.js';
+
+function param(v) { return { value: v, ramps: [], setValueAtTime(x) { this.value = x; }, cancelScheduledValues() {},
+  linearRampToValueAtTime(x, t) { this.ramps.push([x, t]); this.value = x; } }; }
+function stubCtx() {
+  const started = [];
+  return { started, currentTime: 10, state: 'suspended', destination: {},
+    resume() { this.state = 'running'; return Promise.resolve(); },
+    createGain() { return { gain: param(1), connect() {} }; },
+    createBufferSource() { const s = { buffer: null, loop: false, connect() {}, start() { started.push(s); }, stop() {} }; return s; },
+    decodeAudioData(ab) { return Promise.resolve({ name: ab.name }); } };
+}
+const fetcher = async url => { if (url.includes('missing')) throw new Error('404'); return { ok: true, arrayBuffer: async () => ({ name: url }) }; };
+const db = d => Math.pow(10, d / 20);
+const settings = { music: 1, ambience: 0.5, effects: 1 };
+const tick = () => new Promise(r => setTimeout(r, 5));
+
+test('bus gains start at the brief levels times settings', () => {
+  const ctx = stubCtx(); const a = createAudio(settings, () => ctx, fetcher);
+  assert.ok(Math.abs(a.buses.music.gain.value - db(-18)) < 1e-9);
+  assert.ok(Math.abs(a.buses.ambience.gain.value - db(-24) * 0.5) < 1e-9);
+  assert.ok(Math.abs(a.buses.effects.gain.value - db(-12)) < 1e-9);
+});
+test('duck ramps music to 0.6x within 0.3 s and back', () => {
+  const ctx = stubCtx(); const a = createAudio(settings, () => ctx, fetcher);
+  const base = a.buses.music.gain.value;
+  a.duck(true);
+  assert.deepEqual(a.buses.music.gain.ramps.at(-1).map(x => +x.toFixed(6)), [+(base * 0.6).toFixed(6), 10.3]);
+  a.duck(false);
+  assert.ok(Math.abs(a.buses.music.gain.ramps.at(-1)[0] - base) < 1e-9);
+});
+test('music asked for before unlock starts after unlock', async () => {
+  const ctx = stubCtx(); const a = createAudio(settings, () => ctx, fetcher);
+  a.playMusic('Morning_at_the_Bench');
+  await tick(); assert.equal(ctx.started.length, 0);
+  await a.unlockAudio(); await tick();
+  assert.equal(ctx.started.length, 1);
+  assert.equal(ctx.started[0].loop, true);
+  assert.match(ctx.started[0].buffer.name, /Morning_at_the_Bench\.m4a$/);
+});
+test('missing sound does not throw', async () => {
+  const ctx = stubCtx(); const a = createAudio(settings, () => ctx, fetcher);
+  await a.unlockAudio();
+  assert.doesNotThrow(() => a.playSfx('missing'));
+  await tick();
+});
+test('setBus changes the level', () => {
+  const ctx = stubCtx(); const a = createAudio(settings, () => ctx, fetcher);
+  a.setBus('effects', 0.5);
+  assert.ok(Math.abs(a.buses.effects.gain.value - db(-12) * 0.5) < 1e-9);
+});
+test('no AudioContext available means silent no-ops', async () => {
+  const a = createAudio(settings, () => { throw new Error('no audio'); }, fetcher);
+  await a.unlockAudio();
+  assert.doesNotThrow(() => { a.playSfx('Clasp_close'); a.playMusic('x'); a.duck(true); a.setBus('music', 0); });
+});
