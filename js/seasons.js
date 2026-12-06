@@ -20,3 +20,12 @@ export function seasonLayer(season, hour = new Date().getHours()) {
   const part = hour >= 6 && hour < 18 ? 'day' : 'night';
   return SOUNDS[season]?.[part] || null;
 }
+
+export const STOVE_SOUNDS = ['Stove_Crackle_1', 'Stove_Crackle_2', 'Stove_Crackle_3', 'Stove_Crackle_4'];
+
+/** A small stove for cold visits: all winter, and autumn evenings (6 pm - 6 am). */
+export function stoveLayer(season, hour = new Date().getHours(), rng = Math.random) {
+  const evening = hour >= 18 || hour < 6;
+  if (season !== 'winter' && !(season === 'autumn' && evening)) return null;
+  return STOVE_SOUNDS[Math.min(STOVE_SOUNDS.length - 1, Math.floor(rng() * STOVE_SOUNDS.length))];
+}

@@ -2,7 +2,7 @@
 import { h, tapOnce } from '../ui.js';
 import { feel, setHapticSettings, setTuning, patternNames } from '../haptics.js';
 import { setBus, playLayer } from '../audio.js';
-import { seasonOf, seasonLayer } from '../seasons.js';
+import { seasonOf, seasonLayer, stoveLayer } from '../seasons.js';
 import { weatherFor } from '../weather.js';
 import { updateSetting, restoreDefaults } from '../settings-model.js';
 import { openTuning } from './tuning.js';
@@ -32,6 +32,7 @@ export function openSettings(root, store) {
   seasonSel.addEventListener('change', () => {
     store.set(updateSetting(store.get(), 'season', seasonSel.value));
     playLayer('season', seasonLayer(seasonOf(undefined, store.get().settings.season)));
+    playLayer('stove', stoveLayer(seasonOf(undefined, store.get().settings.season)));
     feel('snap_guide');
   });
   const weatherSel = el.querySelector('select[data-key=weather]');
@@ -59,6 +60,7 @@ export function openSettings(root, store) {
     document.documentElement.classList.toggle('reduce-motion', st.reducedMotion);
     seasonSel.value = st.season; weatherSel.value = st.weather;
     playLayer('season', seasonLayer(seasonOf(undefined, st.season)));
+    playLayer('stove', stoveLayer(seasonOf(undefined, st.season)));
     dispatchEvent(new CustomEvent('watchmaker:weather', { detail: weatherFor(seasonOf(undefined, st.season), st.weather) }));
     el.querySelectorAll('input').forEach(inp => {
       const v = st[inp.dataset.key];

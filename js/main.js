@@ -2,7 +2,7 @@ import { loadSave, writeSave } from './save.js';
 import { nextStep, currentJob, isFinished, finishedWatch } from './loop.js';
 import { initHaptics, feel, feelStart, feelUpdate, feelStop, feelStopAll } from './haptics.js';
 import { initAudio, unlockAudio, playPlaylist, playAmbience, playLayer, playSfx, duck, preloadAudio } from './audio.js';
-import { seasonOf, seasonLayer } from './seasons.js';
+import { seasonOf, seasonLayer, stoveLayer } from './seasons.js';
 import { weatherFor, thunderPlan } from './weather.js';
 import { makePress, makeDrag } from './gesture.js';
 import { runRepair } from './repair-engine.js';
@@ -32,6 +32,7 @@ document.addEventListener('pointerdown', function first() {
     playPlaylist(['Workshop_in_Morning_Light', 'Morning_at_the_Bench', 'Workshop_of_Light', 'Quiet_Mechanisms', 'Watchmakers_Calm', 'Hands_of_Time', 'Antique_Hour', 'Antique_Workshop_Light', 'Chronicles_of_Time', 'Twilight_in_Paris'], { repeats: 2, fade: 2.5 });
     playAmbience(ambienceFor(deskById(state.desk)));
     playLayer('season', seasonLayer(seasonOf(undefined, state.settings.season)));
+    playLayer('stove', stoveLayer(seasonOf(undefined, state.settings.season)));
     setWeather(weatherFor(seasonOf(undefined, state.settings.season), state.settings.weather));
   });
 }, true);

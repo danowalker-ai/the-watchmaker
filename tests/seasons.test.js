@@ -35,3 +35,15 @@ test('winter hush plays day and night', () => {
   assert.equal(seasonLayer('winter', 9), 'Winter_Hush');
   assert.equal(seasonLayer('winter', 23), 'Winter_Hush');
 });
+test('the stove crackles all winter and on autumn evenings only', async () => {
+  const { stoveLayer, STOVE_SOUNDS } = await import('../js/seasons.js');
+  const { existsSync } = await import('node:fs');
+  assert.equal(STOVE_SOUNDS.length, 4);
+  for (const f of STOVE_SOUNDS) assert.ok(existsSync(`assets/audio/${f}.m4a`), f);
+  const r = () => 0.6;
+  assert.ok(STOVE_SOUNDS.includes(stoveLayer('winter', 11, r)));
+  assert.ok(STOVE_SOUNDS.includes(stoveLayer('autumn', 20, r)));
+  assert.equal(stoveLayer('autumn', 11, r), null);
+  assert.equal(stoveLayer('summer', 21, r), null);
+  assert.equal(stoveLayer('winter', 3, () => 0.999), STOVE_SOUNDS.at(-1));
+});
