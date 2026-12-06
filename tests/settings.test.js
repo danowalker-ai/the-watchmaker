@@ -39,3 +39,9 @@ test('season choice accepts the four seasons or follows the calendar', () => {
   assert.equal(updateSetting(s, 'season', 'autumn').settings.season, 'autumn');
   assert.equal(updateSetting(s, 'season', 'monsoon').settings.season, 'calendar');
 });
+test('weather choice is auto, rain or clear', () => {
+  const s = freshState();
+  assert.equal(s.settings.weather, 'auto');
+  assert.equal(updateSetting(s, 'weather', 'rain').settings.weather, 'rain');
+  assert.equal(updateSetting(s, 'weather', 'hail').settings.weather, 'auto');
+});

@@ -3,6 +3,7 @@ import { h, tapOnce } from '../ui.js';
 import { feel, setHapticSettings, setTuning, patternNames } from '../haptics.js';
 import { setBus, playLayer } from '../audio.js';
 import { seasonOf, seasonLayer } from '../seasons.js';
+import { weatherLayer } from '../weather.js';
 import { updateSetting, restoreDefaults } from '../settings-model.js';
 import { openTuning } from './tuning.js';
 
@@ -20,6 +21,8 @@ export function openSettings(root, store) {
     ${toggle('reducedMotion', 'Reduce motion', s.reducedMotion)}
     <label class="row"><span>Season</span><select data-key="season">${['calendar', 'spring', 'summer', 'autumn', 'winter']
       .map(v => `<option value="${v}" ${s.season === v ? 'selected' : ''}>${v === 'calendar' ? 'Follow the calendar' : v[0].toUpperCase() + v.slice(1)}</option>`).join('')}</select></label>
+    <label class="row"><span>Weather</span><select data-key="weather">${[['auto', 'Changes on its own'], ['rain', 'Rainy'], ['clear', 'Clear']]
+      .map(([v, l]) => `<option value="${v}" ${s.weather === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <button class="book-link" data-open="tuning">Tune each haptic…</button>
     <button class="book-link" data-restore>Restore default settings</button>
     <button class="book-close">Close</button></article></div>`);
@@ -29,6 +32,13 @@ export function openSettings(root, store) {
   seasonSel.addEventListener('change', () => {
     store.set(updateSetting(store.get(), 'season', seasonSel.value));
     playLayer('season', seasonLayer(seasonOf(undefined, store.get().settings.season)));
+    feel('snap_guide');
+  });
+  const weatherSel = el.querySelector('select[data-key=weather]');
+  weatherSel.addEventListener('change', () => {
+    store.set(updateSetting(store.get(), 'weather', weatherSel.value));
+    const st = store.get().settings;
+    playLayer('weather', weatherLayer(seasonOf(undefined, st.season), st.weather));
     feel('snap_guide');
   });
   el.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
@@ -47,8 +57,9 @@ export function openSettings(root, store) {
     for (const n of patternNames()) setTuning(n, { intensityScale: 1, sharpnessShift: 0 });
     setHapticSettings(st);
     document.documentElement.classList.toggle('reduce-motion', st.reducedMotion);
-    seasonSel.value = st.season;
+    seasonSel.value = st.season; weatherSel.value = st.weather;
     playLayer('season', seasonLayer(seasonOf(undefined, st.season)));
+    playLayer('weather', weatherLayer(seasonOf(undefined, st.season), st.weather));
     el.querySelectorAll('input').forEach(inp => {
       const v = st[inp.dataset.key];
       if (inp.type === 'checkbox') inp.checked = !!v; else inp.value = v;
