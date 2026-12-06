@@ -103,3 +103,48 @@ export function confirm(ctx, label) {
 }
 
 export const data = ctx => (ctx.state.repairData ||= {});
+
+/**
+ * Rub back and forth over el. Haptic texture follows finger speed; resolves after `needed` px of travel.
+ * onProgress(p) lets the repair fade smudges as the player works.
+ */
+export function scrub(ctx, el, { needed = 1400, pattern = 'screen_wipe', sound, onProgress } = {}) {
+  return new Promise(resolve => {
+    let last = null, dist = 0, id = null, lastT = 0, soundAt = 0;
+    const up = () => { last = null; if (id !== null) { ctx.feelStop(id); id = null; } };
+    el.addEventListener('pointerdown', e => {
+      last = { x: e.clientX, y: e.clientY }; lastT = performance.now();
+      try { el.setPointerCapture(e.pointerId); } catch {}
+      id = ctx.feelStart(pattern); ctx.feelUpdate(id, 0.2, 0);
+    });
+    el.addEventListener('pointermove', e => {
+      if (!last) return;
+      const d = Math.hypot(e.clientX - last.x, e.clientY - last.y), now = performance.now();
+      const speed = d / Math.max(8, now - lastT);
+      last = { x: e.clientX, y: e.clientY }; lastT = now; dist += d;
+      ctx.feelUpdate(id, Math.min(1, 0.2 + speed * 0.6), 0);
+      if (sound && dist - soundAt > 260) { soundAt = dist; ctx.playSfx(sound); }
+      const p = Math.min(1, dist / needed); onProgress?.(p);
+      if (p >= 1) { up(); resolve(); last = null; dist = -Infinity; }
+    });
+    el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+  });
+}
+
+/** Run a finger over targets (elements); each one touched calls onHit(el) once. Resolves when all are hit. */
+export function sweepOver(ctx, area, targets, { radius = 30, onHit } = {}) {
+  return new Promise(resolve => {
+    const left = new Set(targets);
+    const check = e => {
+      for (const t of [...left]) {
+        const r = t.getBoundingClientRect();
+        if (Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) <= radius) {
+          left.delete(t); onHit?.(t);
+          if (!left.size) resolve();
+        }
+      }
+    };
+    area.addEventListener('pointerdown', e => { try { area.setPointerCapture(e.pointerId); } catch {} check(e); });
+    area.addEventListener('pointermove', e => { if (e.buttons || e.pointerType === 'touch') check(e); });
+  });
+}

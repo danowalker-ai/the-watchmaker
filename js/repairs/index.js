@@ -1,6 +1,7 @@
 // Repair modules by id. Each: { id, steps: [{ id, prompt, mount(stage, ctx) => Promise }] }.
 import { h, tapOnce, diamond } from '../ui.js';
 import { R01 } from './r01-band.js';
+import { R02 } from './r02-protector.js';
 
 const stub = id => ({
   id,
@@ -11,4 +12,4 @@ const stub = id => ({
   } }],
 });
 
-export const REPAIRS = { r01: R01, r02: stub('r02'), r03: stub('r03'), r04: stub('r04'), r05: stub('r05') };
+export const REPAIRS = { r01: R01, r02: R02, r03: stub('r03'), r04: stub('r04'), r05: stub('r05') };

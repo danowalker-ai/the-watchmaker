@@ -61,7 +61,28 @@ REPAIR_SCRIPTS = {
             ('click', '[data-band-choice=sport_loop]'),
             ('dragto', '.new-band[data-end=top]', '.slot[data-end=top]'), ('dragto', '.new-band[data-end=bottom]', '.slot[data-end=bottom]'),
             ('drag', '.keeper', 0, 110)],
+    'r02': [('click', '[data-tool-slot=cloth]'), ('scrub', '.scrub-pad'),
+            ('click', '[data-tool-slot=blower]'), ('click', '[data-tool-slot=blower]'), ('click', '[data-tool-slot=blower]'),
+            ('dragto', '.film', '.film-slot'), ('drag', '.film-press', 0, 80), ('sweep', '.bubble')],
 }
+
+def scrub(pg, sel):
+    x, y = center_of(pg, sel)
+    pg.mouse.move(x - 60, y); pg.mouse.down()
+    for i in range(36):
+        pg.mouse.move(x + (60 if i % 2 == 0 else -60), y + (i % 5 - 2) * 12, steps=4); pg.wait_for_timeout(10)
+    pg.mouse.up(); pg.wait_for_timeout(500)
+
+def sweep(pg, sel):
+    pts = [center_of_el(b) for b in pg.locator(sel).all()]
+    assert pts, 'no bubbles'
+    pg.mouse.move(pts[0][0] - 30, pts[0][1]); pg.mouse.down()
+    for x, y in pts: pg.mouse.move(x, y, steps=8); pg.wait_for_timeout(30)
+    pg.mouse.up(); pg.wait_for_timeout(500)
+
+def center_of_el(loc):
+    bb = loc.bounding_box(); return bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2
+
 
 def repair(p, base, rid):
     job = int(rid[1:]) - 1
@@ -79,6 +100,8 @@ def repair(p, base, rid):
         if act[0] == 'drag': drag(pg, act[1], act[2], act[3])
         elif act[0] == 'dragto': drag(pg, act[1], to=act[2])
         elif act[0] == 'click': pg.click(act[1]); pg.wait_for_timeout(450)
+        elif act[0] == 'scrub': scrub(pg, act[1])
+        elif act[0] == 'sweep': sweep(pg, act[1])
     pg.wait_for_timeout(800)
     pg.screenshot(path=os.path.join(OUT, f'{rid}-end.png'))
     saved = pg.evaluate("JSON.parse(localStorage.getItem('watchmaker.save'))")
