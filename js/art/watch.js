@@ -12,6 +12,8 @@ const METAL = {
 };
 const STRAP = {
   sport_silicone: ['#2d3a3f', '#1c2629'], worn_canvas: ['#6e6a4f', '#4c4935'], black_leather: ['#2a1e1c', '#151010'],
+  sport_loop: ['#7E9274', '#56664f'], silicone_rose: ['#C3949A', '#94676d'], leather_tan: ['#a8693f', '#6e4226'],
+  leather_honey: ['#b98a4e', '#7d5a2c'], leather_oxblood: ['#5B1F28', '#36111a'], leather_navy: ['#2A3E6B', '#18254a'],
   steel_bracelet: null,
 };
 
@@ -98,9 +100,12 @@ function bracelet(opts) {
 
 function smartFront(spec, opts) {
   const round = spec.type === 'smart_round';
-  const bandOn = opts.strap !== 'removed';
+  const ends = opts.bandEnds || {};
+  const kind = opts.strapKind || spec.strap;
+  const on = end => opts.strap !== 'removed' && ends[end] !== 'removed';
   let out = '';
-  if (bandOn) out += part('band', strapPiece('top', spec.strap, 66, 0, CY - 70) + strapPiece('bottom', spec.strap, 66, CY + 70, H));
+  if (on('top')) out += part('band', strapPiece('top', kind, 66, 0, CY - 70), ' data-end="top"');
+  if (on('bottom')) out += part('band', strapPiece('bottom', kind, 66, CY + 70, H), ' data-end="bottom"');
   if (round) {
     out += part('case', `<circle cx="${CX}" cy="${CY}" r="96" fill="url(#m${uid})"/><rect x="${CX + 92}" y="${CY - 14}" width="10" height="28" rx="4" fill="url(#m${uid})"/>`);
     out += part('screen', `<circle cx="${CX}" cy="${CY}" r="84" fill="#05080a"/>${screenFace(round)}`);
@@ -108,7 +113,8 @@ function smartFront(spec, opts) {
     out += part('case', `<rect x="${CX - 82}" y="${CY - 100}" width="164" height="200" rx="44" fill="url(#m${uid})"/><rect x="${CX + 80}" y="${CY - 40}" width="9" height="34" rx="4" fill="url(#m${uid})"/><circle cx="${CX + 86}" cy="${CY + 22}" r="7" fill="url(#m${uid})"/>`);
     out += part('screen', `<rect x="${CX - 72}" y="${CY - 90}" width="144" height="180" rx="36" fill="#05080a"/>${screenFace(round)}`);
   }
-  if (bandOn) for (const [end, y] of [['top', CY - 92], ['bottom', CY + 92]]) {
+  for (const [end, y] of [['top', CY - 92], ['bottom', CY + 92]]) {
+    if (!on(end)) continue;
     out += part('release_button', hit(CX - 22, y - 7, 44, 14) + `<rect x="${CX - 20}" y="${y - 5}" width="40" height="10" rx="5" fill="#B58E47" opacity=".85"/>`, ` data-end="${end}"`);
   }
   return out;
@@ -126,7 +132,7 @@ function roundFront(spec, opts) {
   const r = spec.type === 'dress' ? 62 : 74;
   let out = '';
   if (spec.type === 'steel') out += bracelet(opts);
-  else if (opts.strap !== 'removed') out += part('strap', strapPiece('top', spec.strap, spec.type === 'dress' ? 46 : 56, 0, CY - r * 0.78 - 26) + strapPiece('bottom', spec.strap, spec.type === 'dress' ? 46 : 56, CY + r * 0.78 + 26, H));
+  else if (opts.strap !== 'removed') out += part('strap', strapPiece('top', opts.strapKind || spec.strap, spec.type === 'dress' ? 46 : 56, 0, CY - r * 0.78 - 26) + strapPiece('bottom', opts.strapKind || spec.strap, spec.type === 'dress' ? 46 : 56, CY + r * 0.78 + 26, H));
   out += roundCase(spec, r);
   if (spec.type !== 'steel') {
     const sb = opts.springBars || {};
@@ -155,6 +161,13 @@ function dressBack(spec, opts) {
     out += part('notch', hit(CX + r - 18, CY - r + 2, 30, 30) + `<path d="M ${CX + r * 0.7} ${CY - r * 0.72} l 7 -3 l 2 6 z" fill="#3d3324"/>`);
   }
   return out;
+}
+
+/** A loose band or strap half, for dragging onto the case. */
+export function bandPieceSVG(kind, end, width = 66, length = 190) {
+  uid++;
+  const body = end === 'top' ? strapPiece('top', kind, width, 0, length) : strapPiece('bottom', kind, width, 0, length);
+  return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="${CX - width / 2 - 6} 0 ${width + 12} ${length}" width="${width + 12}" height="${length}">${body}</svg>`;
 }
 
 export function casebackSVG(spec) {

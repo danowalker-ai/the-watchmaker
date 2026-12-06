@@ -1,5 +1,5 @@
 import { loadSave, writeSave } from './save.js';
-import { nextStep, currentJob, isFinished } from './loop.js';
+import { nextStep, currentJob, isFinished, finishedWatch } from './loop.js';
 import { initHaptics, feel, feelStart, feelUpdate, feelStop, feelStopAll } from './haptics.js';
 import { initAudio, unlockAudio, playMusic, playAmbience, playSfx, duck, preloadAudio } from './audio.js';
 import { makePress, makeDrag } from './gesture.js';
@@ -31,6 +31,7 @@ if (state.loopStep === 'done' && !isFinished(state)) { state = nextStep(state); 
 
 let busy = false;
 const ticketNo = () => state.jobIndex + 1;
+const doneJob = () => { const j = currentJob(state); return { ...j, watch: finishedWatch(j, state) }; };
 const modeFor = s => (isFinished(s) ? 'rest' : s.loopStep === 'envelope' ? 'envelope' : 'resume');
 
 const dio = mountDiorama(stage, {
@@ -56,9 +57,9 @@ const STEPS = {
     });
     feelStopAll(); duck(false);
   },
-  test: () => testStep(bench, currentJob(state)),
+  test: () => testStep(bench, doneJob()),
   stamp: () => stampStep(bench, currentJob(state), ticketNo()),
-  package: () => packageStep(bench, currentJob(state)),
+  package: () => packageStep(bench, doneJob()),
   payment: () => paymentStep(bench, currentJob(state), ticketNo()),
 };
 

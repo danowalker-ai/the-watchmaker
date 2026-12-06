@@ -12,7 +12,7 @@ export function nextStep(state) {
   const i = LOOP_STEPS.indexOf(s.loopStep);
   if (i < 0) return { ...s, loopStep: 'envelope', repairStep: 0 };
   if (s.loopStep === 'done') {
-    if (s.jobIndex < JOBS.length - 1) return { ...s, jobIndex: s.jobIndex + 1, loopStep: 'envelope', repairStep: 0 };
+    if (s.jobIndex < JOBS.length - 1) return { ...s, jobIndex: s.jobIndex + 1, loopStep: 'envelope', repairStep: 0, repairData: {} };
     return s; // resting at the bench after the last letter
   }
   const next = LOOP_STEPS[i + 1];
@@ -26,4 +26,10 @@ export function nextStep(state) {
 
 export function isFinished(state) {
   return state.loopStep === 'done' && state.jobIndex >= JOBS.length - 1;
+}
+
+/** The watch as it leaves the bench: the original, plus whatever the repair changed. */
+export function finishedWatch(job, state) {
+  const d = state.repairData || {};
+  return { ...job.watch, strap: d.band || d.strap || job.watch.strap };
 }

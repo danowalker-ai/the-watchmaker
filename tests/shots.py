@@ -44,10 +44,55 @@ def loop(p, base, size=(390, 844), tag='13'):
     assert '"jobIndex":1' in saved and '"maren"' in saved, saved
     print('loop ok', tag)
 
+def center_of(pg, sel):
+    bb = pg.locator(sel).first.bounding_box()
+    assert bb, f'missing {sel}'
+    return bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2
+
+def drag(pg, sel, dx=0, dy=0, to=None, steps=14):
+    x, y = center_of(pg, sel)
+    if to: tx, ty = center_of(pg, to); dx, dy = tx - x, ty - y
+    pg.mouse.move(x, y); pg.mouse.down()
+    for i in range(1, steps + 1): pg.mouse.move(x + dx * i / steps, y + dy * i / steps); pg.wait_for_timeout(16)
+    pg.mouse.up(); pg.wait_for_timeout(450)
+
+REPAIR_SCRIPTS = {
+    'r01': [('drag', '[data-part=release_button][data-end=top]', 0, -130), ('drag', '[data-part=release_button][data-end=bottom]', 0, 130),
+            ('click', '[data-band-choice=sport_loop]'),
+            ('dragto', '.new-band[data-end=top]', '.slot[data-end=top]'), ('dragto', '.new-band[data-end=bottom]', '.slot[data-end=bottom]'),
+            ('drag', '.keeper', 0, 110)],
+}
+
+def repair(p, base, rid):
+    job = int(rid[1:]) - 1
+    b = p.chromium.launch()
+    pg = b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=True)
+    errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.goto(base + '/index.html')
+    pg.evaluate("""j => { const s = { version: 1, jobIndex: j, loopStep: 'repair', repairStep: 0, tally: 0, journal: [],
+      settings: { music: 1, ambience: 1, effects: 1, haptics: true, hapticStrength: 1, reducedMotion: true }, tuning: {} };
+      localStorage.setItem('watchmaker.save', JSON.stringify(s)); }""", job)
+    pg.reload(); pg.wait_for_timeout(300)
+    pg.click('.spot-desk'); pg.wait_for_timeout(400)
+    for n, act in enumerate(REPAIR_SCRIPTS[rid]):
+        pg.screenshot(path=os.path.join(OUT, f'{rid}-{n}.png'))
+        if act[0] == 'drag': drag(pg, act[1], act[2], act[3])
+        elif act[0] == 'dragto': drag(pg, act[1], to=act[2])
+        elif act[0] == 'click': pg.click(act[1]); pg.wait_for_timeout(450)
+    pg.wait_for_timeout(800)
+    pg.screenshot(path=os.path.join(OUT, f'{rid}-end.png'))
+    saved = pg.evaluate("JSON.parse(localStorage.getItem('watchmaker.save'))")
+    b.close()
+    assert not errs, errs
+    assert saved['loopStep'] == 'test', f"{rid} did not finish: {saved['loopStep']} step {saved['repairStep']}"
+    print('repair ok', rid)
+
 if __name__ == '__main__':
     mode = sys.argv[1] if len(sys.argv) > 1 else 'all'
     srv, base = serve()
     with sync_playwright() as p:
         if mode in ('art', 'all'): art(p, base)
         if mode in ('loop', 'all'): loop(p, base)
+        for rid in REPAIR_SCRIPTS:
+            if mode in (rid, 'all'): repair(p, base, rid)
     srv.shutdown()

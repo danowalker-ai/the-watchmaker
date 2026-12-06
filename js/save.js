@@ -12,6 +12,7 @@ export function freshState() {
     journal: [],
     settings: { music: 1, ambience: 1, effects: 1, haptics: true, hapticStrength: 1, reducedMotion: false },
     tuning: {},
+    repairData: {},
   };
 }
 

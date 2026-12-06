@@ -45,3 +45,14 @@ test('unknown loopStep recovers to envelope', () => {
   const s = nextStep({ ...freshState(), loopStep: 'nonsense' });
   assert.equal(s.loopStep, 'envelope');
 });
+test('repair choices clear when the next job starts', () => {
+  const s = nextStep({ ...freshState(), loopStep: 'done', repairData: { band: 'sport_loop' } });
+  assert.deepEqual(s.repairData, {});
+});
+test('finishedWatch carries the chosen band or strap', async () => {
+  const { finishedWatch } = await import('../js/loop.js');
+  const job = JOBS[0];
+  assert.equal(finishedWatch(job, { repairData: { band: 'sport_loop' } }).strap, 'sport_loop');
+  assert.equal(finishedWatch(job, {}).strap, job.watch.strap);
+  assert.equal(finishedWatch(JOBS[3], { repairData: { strap: 'leather_honey' } }).strap, 'leather_honey');
+});

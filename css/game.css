@@ -106,3 +106,24 @@ svg .sec { transform-box: view-box; }
 .book .entry p:last-child { font-style: italic; margin: 0; }
 .book .empty { font-style: italic; opacity: .75; }
 .book-close { display: block; margin: 14px auto 0; min-height: 44px; padding: 0 22px; border: 1px solid var(--brass); border-radius: 22px; color: var(--petrol); }
+
+/* Repair overlays */
+.work { position: absolute; }
+.overlay { position: absolute; inset: 0; pointer-events: none; }
+.overlay > * { position: absolute; transform: translate(-50%, -50%); pointer-events: auto; touch-action: none; }
+.overlay > .loose { transform: none; translate: -50% -50%; }
+.slot { width: 78px; height: 30px; border-radius: 10px; border: 2px dashed rgba(232,199,115,.7); background: rgba(232,199,115,.08); animation: glow 2.4s ease-in-out infinite; }
+.slot.hot { background: rgba(232,199,115,.3); }
+.new-band svg { display: block; filter: drop-shadow(0 6px 8px rgba(0,0,0,.5)); }
+.new-band.held svg { filter: drop-shadow(0 14px 14px rgba(0,0,0,.55)); }
+.keeper { width: 84px; height: 22px; border-radius: 8px; background: linear-gradient(90deg, #3d4a3a, #7E9274, #3d4a3a); box-shadow: 0 0 0 2px rgba(232,199,115,.7), 0 3px 6px rgba(0,0,0,.5); }
+.keeper::after { content: ''; position: absolute; inset: -12px -10px; }
+.choice { flex-direction: column; gap: 4px; width: 92px; }
+.choice small { font-size: 12px; font-style: italic; color: var(--ivory); }
+.swatch { display: block; width: 48px; height: 40px; border-radius: 9px; box-shadow: inset 0 0 0 1px rgba(255,255,255,.15); }
+.swatch[data-kind=sport_loop] { --sw-a: #56664f; --sw-b: #7E9274; }
+.swatch[data-kind=silicone_rose] { --sw-a: #94676d; --sw-b: #C3949A; }
+.swatch[data-kind=leather_tan] { --sw-a: #6e4226; --sw-b: #a8693f; }
+.swatch[data-kind=leather_honey] { --sw-a: #7d5a2c; --sw-b: #b98a4e; }
+.swatch[data-kind=leather_oxblood] { --sw-a: #36111a; --sw-b: #5B1F28; }
+.swatch[data-kind=leather_navy] { --sw-a: #18254a; --sw-b: #2A3E6B; }
