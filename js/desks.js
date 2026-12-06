@@ -1,7 +1,7 @@
 // The four apprenticeships. Hotspots are % of each cut-out image.
 export const DESKS = [
   {
-    id: 'paris', ambience: 'Paris_Street_Morning', short: 'Paris', name: 'The Paris Atelier', place: 'Paris, near the Rue de Rivoli',
+    id: 'paris', ambience: 'Paris_Street_Morning', ambienceEvening: 'Paris_Evening', short: 'Paris', name: 'The Paris Atelier', place: 'Paris, near the Rue de Rivoli',
     blurb: 'Lilies, irises and a glass roof over the rooftops of Paris.',
     img: 'assets/img/desk-paris.webp', w: 1151, h: 1293,
     spots: { desk: { x: 45, y: 59, w: 30, h: 8 }, journal: { x: 68, y: 37, w: 9, h: 9 }, clock: { x: 77, y: 23, w: 7, h: 6 }, research: { x: 62, y: 27, w: 10, h: 6 } },
@@ -31,3 +31,9 @@ export const DESKS = [
 ];
 
 export const deskById = id => DESKS.find(d => d.id === id) || DESKS[0];
+
+/** Outdoor sound for this desk at this hour: evening track from 6 pm to 6 am when there is one. */
+export function ambienceFor(desk, hour = new Date().getHours()) {
+  const evening = hour >= 18 || hour < 6;
+  return (evening && desk.ambienceEvening) || desk.ambience;
+}

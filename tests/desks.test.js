@@ -34,3 +34,12 @@ test('each desk names its outdoor ambience', async () => {
   }
   assert.equal(deskById('paris').ambience, 'Paris_Street_Morning');
 });
+test('ambience follows the time of day when an evening track exists', async () => {
+  const { ambienceFor } = await import('../js/desks.js');
+  const paris = deskById('paris'), swiss = deskById('swiss');
+  assert.equal(ambienceFor(paris, 9), 'Paris_Street_Morning');
+  assert.equal(ambienceFor(paris, 17), 'Paris_Street_Morning');
+  assert.equal(ambienceFor(paris, 18), 'Paris_Evening');
+  assert.equal(ambienceFor(paris, 2), 'Paris_Evening');
+  assert.equal(ambienceFor(swiss, 21), swiss.ambience);
+});
