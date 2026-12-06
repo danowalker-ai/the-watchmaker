@@ -145,6 +145,22 @@ export const PHOTOS = {
   "w": 96,
   "h": 392,
   "bw": 93.0
+ },
+ "Link_Steel": {
+  "w": 601,
+  "h": 267
+ },
+ "Link_Steel_EndPiece": {
+  "w": 678,
+  "h": 240
+ },
+ "Clasp_Closed": {
+  "w": 577,
+  "h": 381
+ },
+ "Bracelet_Pin": {
+  "w": 701,
+  "h": 31
  }
 };
 
