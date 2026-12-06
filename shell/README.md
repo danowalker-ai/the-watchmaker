@@ -14,10 +14,10 @@ https://danowalker-ai.github.io/the-watchmaker/ and passes haptic moments to Cor
    Supported Destinations: remove iPad and Mac if listed.
 6. Pick your iPhone at the top and press Run.
 
-## Offline copy (later)
+## Offline copy
 
-When Claude sends `Bundle.zip`, unzip it and drag the `Bundle` folder into the project, choosing
-"Create folder references" (blue folder). The app uses it when there's no internet.
+Drag the `Bundle` folder from this zip into the project too. When asked, choose
+"Create folder references" (it shows as a blue folder). The app uses it when there's no internet.
 
 ## Every 7 days (free Apple account)
 
