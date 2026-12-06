@@ -22,7 +22,7 @@ export const DESKS = [
     master: { name: 'Mr Edmund Hale', letter: `Dear apprentice, the tea is in the left drawer and the tools are in the right. Our customers are dons, students and grandmothers, and every one of them is in a hurry until they sit down. Make them a cup and listen.\n\n— E. Hale, Watch & Clock Repairs` },
   },
   {
-    id: 'american', ambience: 'Main_Street_Morning', short: 'The American Midwest', name: 'The Main Street Shop', place: 'A railroad town in the American Midwest',
+    id: 'american', ambience: 'Main_Street_Morning', ambienceEvening: 'Main_Street_Night', short: 'The American Midwest', name: 'The Main Street Shop', place: 'A railroad town in the American Midwest',
     blurb: 'Craftsman oak, a water tower and brick storefronts out the window.',
     img: 'assets/img/desk-american.webp', w: 1197, h: 1294,
     spots: { desk: { x: 45, y: 55, w: 30, h: 8 }, journal: { x: 82, y: 38, w: 10, h: 10 }, clock: { x: 80, y: 27, w: 8, h: 7 }, research: { x: 12, y: 38, w: 12, h: 14 } },
