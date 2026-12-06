@@ -19,28 +19,45 @@ def art(p, base):
     assert not errs, errs
     print('art ok ->', os.path.join(OUT, 'art.png'))
 
+CHECK_JS = '''() => {
+  const vw = innerWidth, vh = innerHeight, bad = [];
+  for (const el of document.querySelectorAll('button, .spot')) {
+    const r = el.getBoundingClientRect(), cs = getComputedStyle(el);
+    if (!r.width || cs.visibility === 'hidden' || el.closest('[aria-hidden=true]') || el.closest('.tray:not(.on)') || el.closest('.world.zoomed')) continue;
+    if (r.width < 44 || r.height < 44) bad.push(`small ${el.className} ${Math.round(r.width)}x${Math.round(r.height)}`);
+    if (!el.closest('.book') && (r.left < -1 || r.top < -1 || r.right > vw + 1 || r.bottom > vh + 1)) bad.push(`offscreen ${el.className}`);
+  }
+  return bad;
+}'''
+
 def loop(p, base, size=(390, 844), tag='13'):
     b = p.chromium.launch()
     pg = b.new_page(viewport={'width': size[0], 'height': size[1]}, device_scale_factor=2, has_touch=True, is_mobile=True)
     errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
     pg.goto(base + '/index.html'); pg.wait_for_timeout(600)
-    shot = lambda n: pg.screenshot(path=os.path.join(OUT, f'loop-{tag}-{n}.png'))
+    bad = []
+    def shot(n):
+        pg.screenshot(path=os.path.join(OUT, f'loop-{tag}-{n}.png'))
+        bad.extend(f'{n}: {b}' for b in pg.evaluate(CHECK_JS))
     shot('0-diorama')
     pg.click('.spot-desk'); pg.wait_for_timeout(1300); shot('1-envelope')
     pg.click('.envelope-holder'); pg.wait_for_timeout(900); shot('2-letter')
     pg.click('.diamond'); pg.wait_for_timeout(700); shot('3-inspect')
     pg.click('[data-tool-slot=loupe]'); pg.wait_for_timeout(500); shot('3b-loupe'); pg.click('[data-tool-slot=loupe]')
     pg.click('.diamond'); pg.wait_for_timeout(600); shot('4-repair')
-    pg.click('.diamond'); pg.wait_for_timeout(700); shot('5-test')
+    run_actions(pg, REPAIR_SCRIPTS['r01']); pg.wait_for_timeout(700); shot('5-test')
     pg.click('.diamond'); pg.wait_for_timeout(700); shot('6-stamp')
     pg.click('.stamp'); pg.wait_for_timeout(1400); shot('7-package')
     pg.click('.watch-holder'); pg.wait_for_timeout(1800); shot('8-payment')
     pg.click('.diamond'); pg.wait_for_timeout(600); shot('9-note')
     pg.click('.diamond'); pg.wait_for_timeout(2000); shot('10-back')
-    pg.click('.spot-journal'); pg.wait_for_timeout(600); shot('11-journal')
+    pg.click('.spot-journal'); pg.wait_for_timeout(600); shot('11-journal'); pg.click('.book-close'); pg.wait_for_timeout(500)
+    pg.click('.spot-clock'); pg.wait_for_timeout(600); shot('12-settings')
+    pg.click('[data-open=tuning]'); pg.wait_for_timeout(600); shot('13-tuning')
     saved = pg.evaluate("localStorage.getItem('watchmaker.save')")
     b.close()
     assert not errs, errs
+    assert not bad, bad
     assert '"jobIndex":1' in saved and '"maren"' in saved, saved
     print('loop ok', tag)
 
@@ -98,6 +115,15 @@ def center_of_el(loc):
     bb = loc.bounding_box(); return bb['x'] + bb['width'] / 2, bb['y'] + bb['height'] / 2
 
 
+def run_actions(pg, actions, rid=None):
+    for n, act in enumerate(actions):
+        if rid: pg.screenshot(path=os.path.join(OUT, f'{rid}-{n}.png'))
+        if act[0] == 'drag': drag(pg, act[1], act[2], act[3])
+        elif act[0] == 'dragto': drag(pg, act[1], to=act[2])
+        elif act[0] == 'click': pg.click(act[1]); pg.wait_for_timeout(450)
+        elif act[0] == 'scrub': scrub(pg, act[1])
+        elif act[0] == 'sweep': sweep(pg, act[1])
+
 def repair(p, base, rid):
     job = int(rid[1:]) - 1
     b = p.chromium.launch()
@@ -110,13 +136,7 @@ def repair(p, base, rid):
       localStorage.setItem('watchmaker.save', JSON.stringify(s)); }""", job)
     pg.reload(); pg.wait_for_timeout(300)
     pg.click('.spot-desk'); pg.wait_for_timeout(400)
-    for n, act in enumerate(REPAIR_SCRIPTS[rid]):
-        pg.screenshot(path=os.path.join(OUT, f'{rid}-{n}.png'))
-        if act[0] == 'drag': drag(pg, act[1], act[2], act[3])
-        elif act[0] == 'dragto': drag(pg, act[1], to=act[2])
-        elif act[0] == 'click': pg.click(act[1]); pg.wait_for_timeout(450)
-        elif act[0] == 'scrub': scrub(pg, act[1])
-        elif act[0] == 'sweep': sweep(pg, act[1])
+    run_actions(pg, REPAIR_SCRIPTS[rid], rid)
     pg.wait_for_timeout(2400)
     pg.screenshot(path=os.path.join(OUT, f'{rid}-end.png'))
     saved = pg.evaluate("JSON.parse(localStorage.getItem('watchmaker.save'))")
@@ -130,7 +150,10 @@ if __name__ == '__main__':
     srv, base = serve()
     with sync_playwright() as p:
         if mode in ('art', 'all'): art(p, base)
-        if mode in ('loop', 'all'): loop(p, base)
+        if mode in ('loop', 'all'):
+            loop(p, base)
+            loop(p, base, (375, 667), 'se')
+            loop(p, base, (430, 932), 'max')
         for rid in REPAIR_SCRIPTS:
             if mode in (rid, 'all'): repair(p, base, rid)
     srv.shutdown()

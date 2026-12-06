@@ -8,6 +8,7 @@ import { REPAIRS } from './repairs/index.js';
 import { mountDiorama } from './scenes/diorama.js';
 import { mountBench, envelopeStep, letterStep, inspectStep, testStep, stampStep, packageStep, paymentStep } from './scenes/bench.js';
 import { openJournal, openResearch } from './scenes/journal.js';
+import { openSettings } from './scenes/settings.js';
 import { watchSVG } from './art/watch.js';
 import { toolSVG } from './art/tools.js';
 
@@ -38,7 +39,7 @@ const dio = mountDiorama(stage, {
   desk: () => work(),
   journal: () => !busy && openJournal(stage, state),
   research: () => !busy && openResearch(stage, currentJob(state)),
-  clock: () => {},
+  clock: () => !busy && openSettings(stage, { get: () => state, set: s => { state = s; save(); } }),
 });
 const bench = mountBench(stage);
 dio.setMode(modeFor(state));
