@@ -1,0 +1,17 @@
+<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="../css/game.css">
+<style>html,body{overflow:auto;touch-action:auto} body{padding:12px;display:flex;flex-wrap:wrap;gap:10px;background:#0F1E26}
+.cell{width:190px} .cell svg{width:190px;height:auto;display:block} .paper{font-size:12px;padding:12px}</style></head>
+<body><script type="module">
+import { watchSVG, casebackSVG } from '../js/art/watch.js';
+import { toolSVG, TOOL_NAMES } from '../js/art/tools.js';
+import { envelopeSVG, ticketSVG, letterHTML, receiptHTML, noteHTML } from '../js/art/paper.js';
+import { JOBS } from '../js/jobs.js';
+const add = h => { const d = document.createElement('div'); d.className = 'cell'; d.innerHTML = h; document.body.append(d); };
+for (const j of JOBS) add(watchSVG(j.watch));
+add(watchSVG(JOBS[4].watch, { view: 'back' })); add(watchSVG(JOBS[4].watch, { view: 'back', caseback: 'removed' }));
+add(watchSVG(JOBS[2].watch, { linksRemoved: 2, pinsOut: [2] })); add(watchSVG(JOBS[3].watch, { strap: 'removed', springBars: { top: 'removed' } }));
+add(casebackSVG(JOBS[4].watch));
+add(TOOL_NAMES.map(toolSVG).join('').replaceAll('width="120" height="120"', 'width="90" height="90" style="display:inline-block;width:90px"'));
+add(envelopeSVG(JOBS[0])); add(ticketSVG(JOBS[0], 1)); add(letterHTML(JOBS[3])); add(receiptHTML(JOBS[0], 1)); add(noteHTML(JOBS[4]));
+document.body.dataset.ready = '1';
+</script></body></html>

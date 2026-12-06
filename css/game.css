@@ -11,3 +11,17 @@ html, body { margin: 0; height: 100%; background: var(--slate); color: var(--ivo
 .title { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
 .title h1 { font-weight: 400; letter-spacing: .08em; color: var(--gold); margin: 0; font-size: 34px; }
 .title p { color: var(--ivory); opacity: .7; font-style: italic; margin: 8px 0 0; }
+
+/* Paper: letters, receipts, notes */
+.paper { background: linear-gradient(#f1e9d6, #e3d7bb); color: #2b221d; border-radius: 4px; padding: 26px 24px 22px;
+  box-shadow: 0 10px 28px rgba(0,0,0,.45); font-size: 17px; line-height: 1.5; position: relative; }
+.paper p { margin: 0 0 12px; }
+.paper .ornament { height: 18px; margin: -8px 0 10px; background:
+  radial-gradient(circle at 50% 50%, #B58E47 2px, transparent 3px) center/22px 18px no-repeat,
+  linear-gradient(to right, transparent, #B58E47 30%, transparent 48%, transparent 52%, #B58E47 70%, transparent) center/100% 1px no-repeat; }
+.paper.letter { font-style: italic; }
+.paper.receipt h3 { margin: 0; font-weight: 400; text-align: center; color: #1F3B3A; letter-spacing: .06em; }
+.paper .rule { height: 1px; background: #B58E47; opacity: .6; margin: 10px 0 14px; }
+.paper .row { display: flex; justify-content: space-between; gap: 12px; }
+.paper .small { font-size: 14px; font-style: italic; opacity: .75; margin-top: 14px; }
+.paper.note { font-style: italic; background: linear-gradient(#f4ecd9, #e9dcc0); border-left: 4px solid #5B1F28; }
