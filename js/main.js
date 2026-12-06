@@ -41,7 +41,9 @@ const dio = mountDiorama(stage, {
   research: () => !busy && openResearch(stage, currentJob(state)),
   clock: () => !busy && openSettings(stage, { get: () => state, set: s => { state = s; save(); } }),
 });
-const bench = mountBench(stage);
+let bench = mountBench(stage, { onLeave: () => leave() });
+let visit = 0;           // bumps when the player walks back to the shop mid-job
+let leaving = null;      // resolves the running step race
 dio.setMode(modeFor(state));
 
 const STEPS = {
@@ -51,8 +53,9 @@ const STEPS = {
   repair: async () => {
     const job = currentJob(state);
     bench.clear();
+    const myVisit = visit;
     await runRepair(REPAIRS[job.repair], job, {
-      state, save, stage: bench.work, bench,
+      state, save, stage: bench.work, bench, alive: () => visit === myVisit,
       feel, feelStart, feelUpdate, feelStop, playSfx, duck, makePress, makeDrag, watchSVG, toolSVG,
       onStep: s => bench.prompt(s.prompt),
     });
@@ -67,15 +70,34 @@ const STEPS = {
 async function work() {
   if (busy || isFinished(state)) return;
   busy = true;
+  const myVisit = visit;
   await dio.glideIn();
   bench.show();
+  const left = new Promise(r => { leaving = r; });
   while (state.loopStep !== 'done') {
-    await STEPS[state.loopStep]();
+    const outcome = await Promise.race([STEPS[state.loopStep]().then(() => 'done'), left]);
+    if (outcome === 'left' || visit !== myVisit) return; // leave() already walked us back
     state = nextStep(state); save();
   }
+  leaving = null;
   bench.hide(); bench.clear();
   await dio.glideOut();
   if (!isFinished(state)) { state = nextStep(state); save(); }
+  dio.setMode(modeFor(state));
+  busy = false;
+}
+
+/** Walk back to the shop mid-job. Progress is kept from the last finished step. */
+async function leave() {
+  if (!busy || !leaving) return;
+  visit++;
+  const done = leaving; leaving = null; done('left');
+  feelStopAll(); duck(false); feel('snap_guide');
+  const old = bench;
+  old.hide();
+  await dio.glideOut();
+  old.el.remove();
+  bench = mountBench(stage, { onLeave: () => leave() });
   dio.setMode(modeFor(state));
   busy = false;
 }

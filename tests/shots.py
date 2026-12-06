@@ -147,6 +147,33 @@ def repair(p, base, rid):
     assert saved['loopStep'] == 'test', f"{rid} did not finish: {saved['loopStep']} step {saved['repairStep']}"
     print('repair ok', rid)
 
+def leave_and_return(p, base):
+    b = p.chromium.launch()
+    pg = b.new_page(viewport={'width': 390, 'height': 844}, device_scale_factor=2, has_touch=True)
+    errs = []; pg.on('pageerror', lambda e: errs.append(str(e)))
+    pg.on('dialog', lambda d: (errs.append('browser dialog: ' + d.message), d.dismiss()))
+    pg.goto(base + '/index.html')
+    pg.evaluate("""() => { const s = { version: 1, jobIndex: 0, loopStep: 'repair', repairStep: 0, tally: 0, journal: [],
+      settings: { music: 1, ambience: 1, effects: 1, haptics: true, hapticStrength: 1, reducedMotion: true }, tuning: {}, repairData: {} };
+      localStorage.setItem('watchmaker.save', JSON.stringify(s)); }""")
+    pg.reload(); pg.wait_for_timeout(300)
+    pg.click('.spot-desk'); pg.wait_for_timeout(400)
+    acts = REPAIR_SCRIPTS['r01']
+    run_actions(pg, acts[:1])                      # finish the first sub-step
+    pg.click('.leave'); pg.wait_for_timeout(600)
+    pg.screenshot(path=os.path.join(OUT, 'leave-shop.png'))
+    assert pg.locator('.mat.on').count() == 0, 'bench still showing'
+    assert 'Resume work' in pg.inner_text('.diamond-mark'), pg.inner_text('.diamond-mark')
+    saved = pg.evaluate("JSON.parse(localStorage.getItem('watchmaker.save'))")
+    assert saved['loopStep'] == 'repair' and saved['repairStep'] == 1, saved
+    pg.click('.spot-desk'); pg.wait_for_timeout(400)
+    run_actions(pg, acts[1:]); pg.wait_for_timeout(800)
+    saved = pg.evaluate("JSON.parse(localStorage.getItem('watchmaker.save'))")
+    b.close()
+    assert not errs, errs
+    assert saved['loopStep'] == 'test', saved
+    print('leave ok')
+
 if __name__ == '__main__':
     mode = sys.argv[1] if len(sys.argv) > 1 else 'all'
     srv, base = serve()
@@ -156,6 +183,7 @@ if __name__ == '__main__':
             loop(p, base)
             loop(p, base, (375, 667), 'se')
             loop(p, base, (430, 932), 'max')
+        if mode in ('leave', 'all'): leave_and_return(p, base)
         for rid in REPAIR_SCRIPTS:
             if mode in (rid, 'all'): repair(p, base, rid)
     srv.shutdown()

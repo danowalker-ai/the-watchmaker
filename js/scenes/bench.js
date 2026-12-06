@@ -7,15 +7,17 @@ import { watchSVG } from '../art/watch.js';
 import { toolSVG } from '../art/tools.js';
 import { envelopeSVG, ticketSVG, letterHTML, receiptHTML, noteHTML } from '../art/paper.js';
 
-export function mountBench(root) {
+export function mountBench(root, { onLeave } = {}) {
   const mat = h(`<section class="mat" aria-hidden="true">
     <div class="mat-border"></div>
+    <button class="leave" aria-label="Back to the shop"><svg viewBox="0 0 24 24" width="20" height="20"><path d="M5 21V10a7 7 0 0 1 14 0v11z" fill="none" stroke="currentColor" stroke-width="1.6"/><circle cx="15" cy="15" r="1" fill="currentColor"/></svg><span>Shop</span></button>
     <p class="prompt"><i></i><span></span></p>
     <div class="work"></div>
     <div class="tray"></div>
   </section>`);
   root.append(mat);
   const work = mat.querySelector('.work'), tray = mat.querySelector('.tray'), promptEl = mat.querySelector('.prompt span');
+  mat.querySelector('.leave').addEventListener('click', () => onLeave?.());
 
   const api = {
     el: mat, work, tray,

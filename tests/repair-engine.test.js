@@ -22,3 +22,14 @@ test('onStep reports each prompt before mounting', async () => {
   await runRepair(fakeModule(log), {}, { state, save() {}, stage: {}, onStep: (s, i, n) => prompts.push(`${s.prompt}${i}/${n}`) });
   assert.deepEqual(prompts, ['a0/3', 'b1/3', 'c2/3']);
 });
+test('a repair left for the shop stops saving and stops running steps', async () => {
+  let live = true; const log = [], saves = []; const state = { repairStep: 0 };
+  const mod = { id: 'rx', steps: [
+    { id: 'a', prompt: 'a', mount: async () => { log.push('a'); live = false; } },
+    { id: 'b', prompt: 'b', mount: async () => { log.push('b'); } },
+  ] };
+  await runRepair(mod, {}, { state, save: () => saves.push(state.repairStep), stage: {}, alive: () => live });
+  assert.deepEqual(log, ['a']);
+  assert.deepEqual(saves, []);
+  assert.equal(state.repairStep, 0);
+});
