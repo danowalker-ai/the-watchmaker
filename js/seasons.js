@@ -7,6 +7,7 @@ export const SEASONS = ['spring', 'summer', 'autumn', 'winter'];
 const SOUNDS = {
   spring: { day: 'Spring_Birdsong' },
   summer: { day: 'Summer_Afternoon' },
+  autumn: { day: 'Autumn_Wind_Leaves' },
 };
 export const SOUND_FILES = Object.values(SOUNDS).flatMap(s => Object.values(s));
 

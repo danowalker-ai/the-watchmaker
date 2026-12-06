@@ -27,3 +27,7 @@ test('every season sound file exists', async () => {
   const { SOUND_FILES } = await import('../js/seasons.js');
   for (const f of SOUND_FILES) assert.ok(existsSync(`assets/audio/${f}.m4a`), f);
 });
+test('autumn wind and leaves play by day', () => {
+  assert.equal(seasonLayer('autumn', 10), 'Autumn_Wind_Leaves');
+  assert.equal(seasonLayer('autumn', 22), null);
+});
