@@ -45,3 +45,6 @@ test('weather choice is auto, rain or clear', () => {
   assert.equal(updateSetting(s, 'weather', 'rain').settings.weather, 'rain');
   assert.equal(updateSetting(s, 'weather', 'hail').settings.weather, 'auto');
 });
+test('weather choice also allows windy', () => {
+  assert.equal(updateSetting(freshState(), 'weather', 'wind').settings.weather, 'wind');
+});

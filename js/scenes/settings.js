@@ -3,7 +3,7 @@ import { h, tapOnce } from '../ui.js';
 import { feel, setHapticSettings, setTuning, patternNames } from '../haptics.js';
 import { setBus, playLayer } from '../audio.js';
 import { seasonOf, seasonLayer } from '../seasons.js';
-import { weatherLayer } from '../weather.js';
+import { weatherFor } from '../weather.js';
 import { updateSetting, restoreDefaults } from '../settings-model.js';
 import { openTuning } from './tuning.js';
 
@@ -21,7 +21,7 @@ export function openSettings(root, store) {
     ${toggle('reducedMotion', 'Reduce motion', s.reducedMotion)}
     <label class="row"><span>Season</span><select data-key="season">${['calendar', 'spring', 'summer', 'autumn', 'winter']
       .map(v => `<option value="${v}" ${s.season === v ? 'selected' : ''}>${v === 'calendar' ? 'Follow the calendar' : v[0].toUpperCase() + v.slice(1)}</option>`).join('')}</select></label>
-    <label class="row"><span>Weather</span><select data-key="weather">${[['auto', 'Changes on its own'], ['rain', 'Rainy'], ['clear', 'Clear']]
+    <label class="row"><span>Weather</span><select data-key="weather">${[['auto', 'Changes on its own'], ['rain', 'Rainy'], ['wind', 'Windy'], ['clear', 'Clear']]
       .map(([v, l]) => `<option value="${v}" ${s.weather === v ? 'selected' : ''}>${l}</option>`).join('')}</select></label>
     <button class="book-link" data-open="tuning">Tune each haptic…</button>
     <button class="book-link" data-restore>Restore default settings</button>
@@ -38,7 +38,7 @@ export function openSettings(root, store) {
   weatherSel.addEventListener('change', () => {
     store.set(updateSetting(store.get(), 'weather', weatherSel.value));
     const st = store.get().settings;
-    dispatchEvent(new CustomEvent('watchmaker:weather', { detail: weatherLayer(seasonOf(undefined, st.season), st.weather) }));
+    dispatchEvent(new CustomEvent('watchmaker:weather', { detail: weatherFor(seasonOf(undefined, st.season), st.weather) }));
     feel('snap_guide');
   });
   el.querySelectorAll('input').forEach(inp => inp.addEventListener('input', () => {
@@ -59,7 +59,7 @@ export function openSettings(root, store) {
     document.documentElement.classList.toggle('reduce-motion', st.reducedMotion);
     seasonSel.value = st.season; weatherSel.value = st.weather;
     playLayer('season', seasonLayer(seasonOf(undefined, st.season)));
-    dispatchEvent(new CustomEvent('watchmaker:weather', { detail: weatherLayer(seasonOf(undefined, st.season), st.weather) }));
+    dispatchEvent(new CustomEvent('watchmaker:weather', { detail: weatherFor(seasonOf(undefined, st.season), st.weather) }));
     el.querySelectorAll('input').forEach(inp => {
       const v = st[inp.dataset.key];
       if (inp.type === 'checkbox') inp.checked = !!v; else inp.value = v;

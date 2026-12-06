@@ -4,7 +4,7 @@ const RULES = {
   music: v => clamp(v, 0, 1), ambience: v => clamp(v, 0, 1), effects: v => clamp(v, 0, 1),
   hapticStrength: v => clamp(v, 0, 1.5), haptics: v => !!v, reducedMotion: v => !!v,
   season: v => (['spring', 'summer', 'autumn', 'winter'].includes(v) ? v : 'calendar'),
-  weather: v => (['rain', 'clear'].includes(v) ? v : 'auto'),
+  weather: v => (['rain', 'wind', 'clear'].includes(v) ? v : 'auto'),
 };
 
 export function updateSetting(state, key, value) {
