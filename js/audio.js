@@ -31,12 +31,14 @@ export function createAudio(settings, makeCtx = () => new (globalThis.AudioConte
     return cache.get(name);
   }
 
-  function startLoop(bus, name) {
+  // Loops are keyed by layer ('ambience', 'season', ...); extra layers play on the ambience bus.
+  function startLoop(key, name) {
+    if (!name) { try { loops[key]?.stop(); } catch {} loops[key] = null; return; }
     load(name).then(buf => {
       if (!buf) return;
-      try { loops[bus]?.stop(); } catch {}
-      const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(buses[bus]); s.start();
-      loops[bus] = s;
+      try { loops[key]?.stop(); } catch {}
+      const s = ctx.createBufferSource(); s.buffer = buf; s.loop = true; s.connect(buses[key] || buses.ambience); s.start();
+      loops[key] = s;
     });
   }
 
@@ -94,6 +96,11 @@ export function createAudio(settings, makeCtx = () => new (globalThis.AudioConte
     },
     nextTrack: () => next(),
     playAmbience(name) { playLoop('ambience', name); },
+    playLayer(key, name) {
+      if (!ctx) return;
+      if (!unlocked) { if (name) pending[key] = name; else delete pending[key]; return; }
+      startLoop(key, name);
+    },
     preload(names) { if (ctx) names.forEach(load); },
     setBus(bus, level) {
       levels[bus] = level;
@@ -118,6 +125,7 @@ export const playSfx = n => audio.playSfx(n);
 export const playMusic = n => audio.playMusic(n);
 export const playPlaylist = (n, o) => audio.playPlaylist(n, o);
 export const playAmbience = n => audio.playAmbience(n);
+export const playLayer = (k, n) => audio.playLayer(k, n);
 export const setBus = (b, l) => audio.setBus(b, l);
 export const duck = on => audio.duck(on);
 export const preloadAudio = names => audio.preload(names);

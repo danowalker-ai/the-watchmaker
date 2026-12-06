@@ -25,7 +25,7 @@ test('round trip keeps the state', () => {
 });
 test('fresh settings defaults', () => {
   assert.equal(freshState().version, SAVE_VERSION);
-  assert.deepEqual(freshState().settings, { music: 1, ambience: 1, effects: 1, haptics: true, hapticStrength: 1.3, reducedMotion: false });
+  assert.deepEqual(freshState().settings, { music: 1, ambience: 1, effects: 1, haptics: true, hapticStrength: 1.3, reducedMotion: false, season: 'calendar' });
 });
 test('storage that throws gives a fresh state and write does not throw', () => {
   const bad = { getItem() { throw new Error('denied'); }, setItem() { throw new Error('denied'); } };

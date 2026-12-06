@@ -3,6 +3,7 @@ const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, Number(v)));
 const RULES = {
   music: v => clamp(v, 0, 1), ambience: v => clamp(v, 0, 1), effects: v => clamp(v, 0, 1),
   hapticStrength: v => clamp(v, 0, 1.5), haptics: v => !!v, reducedMotion: v => !!v,
+  season: v => (['spring', 'summer', 'autumn', 'winter'].includes(v) ? v : 'calendar'),
 };
 
 export function updateSetting(state, key, value) {

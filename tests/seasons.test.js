@@ -1,0 +1,20 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { seasonOf, seasonLayer } from '../js/seasons.js';
+
+test('calendar seasons, northern hemisphere', () => {
+  assert.equal(seasonOf(2), 'spring');   // March (0-based month)
+  assert.equal(seasonOf(5), 'summer');
+  assert.equal(seasonOf(9), 'autumn');
+  assert.equal(seasonOf(11), 'winter');
+  assert.equal(seasonOf(0), 'winter');
+});
+test('a chosen season overrides the calendar', () => {
+  assert.equal(seasonOf(11, 'spring'), 'spring');
+  assert.equal(seasonOf(11, 'calendar'), 'winter');
+});
+test('spring birdsong plays by day only; seasons without sounds are silent', () => {
+  assert.equal(seasonLayer('spring', 9), 'Spring_Birdsong');
+  assert.equal(seasonLayer('spring', 21), null);
+  assert.equal(seasonLayer('winter', 9), null);
+});

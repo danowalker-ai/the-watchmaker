@@ -231,3 +231,4 @@ svg [data-part=notch], svg [data-part=battery] { cursor: pointer; }
   border-radius: 22px; font-style: italic; font-size: 15px; color: #5a4636; background: rgba(244,235,225,.6); border: 1px solid rgba(181,142,71,.45); transition: opacity .4s; }
 .crumb:active { background: rgba(232,199,115,.3); }
 .dio-port.at-bench .crumb { opacity: 0; pointer-events: none; }
+.book select { min-height: 44px; font: 15px var(--serif); color: var(--petrol); background: transparent; border: 1px solid rgba(181,142,71,.6); border-radius: 10px; padding: 0 10px; }

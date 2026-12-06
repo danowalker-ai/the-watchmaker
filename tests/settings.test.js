@@ -34,3 +34,8 @@ test('restore defaults resets settings and tuning but keeps progress', async () 
   assert.deepEqual(r.tuning, {});
   assert.equal(r.jobIndex, 3); assert.deepEqual(r.journal, ['maren']); assert.equal(r.desk, 'swiss');
 });
+test('season choice accepts the four seasons or follows the calendar', () => {
+  const s = freshState();
+  assert.equal(updateSetting(s, 'season', 'autumn').settings.season, 'autumn');
+  assert.equal(updateSetting(s, 'season', 'monsoon').settings.season, 'calendar');
+});

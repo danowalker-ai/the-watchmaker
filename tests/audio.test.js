@@ -87,3 +87,14 @@ test('full-length songs play once before moving on; short loops repeat', async (
     assert.equal(timers.at(-1), 26 * 2 * 1000);
   } finally { globalThis.setTimeout = realSet; }
 });
+test('a season layer waits for unlock, plays on the ambience bus, and stops on null', async () => {
+  const ctx = stubCtx(); const a = createAudio(settings, () => ctx, fetcher);
+  a.playLayer('season', 'Spring_Birdsong');
+  await tick(); assert.equal(ctx.started.length, 0);
+  await a.unlockAudio(); await tick();
+  assert.equal(ctx.started.length, 1);
+  assert.match(ctx.started[0].buffer.name, /Spring_Birdsong/);
+  let stopped = false; ctx.started[0].stop = () => { stopped = true; };
+  a.playLayer('season', null); await tick();
+  assert.ok(stopped);
+});

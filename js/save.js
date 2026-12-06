@@ -10,7 +10,7 @@ export function freshState() {
     repairStep: 0,
     tally: 0,
     journal: [],
-    settings: { music: 1, ambience: 1, effects: 1, haptics: true, hapticStrength: 1.3, reducedMotion: false },
+    settings: { music: 1, ambience: 1, effects: 1, haptics: true, hapticStrength: 1.3, reducedMotion: false, season: 'calendar' },
     tuning: {},
     repairData: {},
     desk: null,
