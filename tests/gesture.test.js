@@ -56,3 +56,20 @@ test('drag cancelled by pointercancel returns home without dropping', () => {
   el.fire('pointerdown', ev(1, 0, 0)); el.fire('pointermove', ev(1, 40, 0)); el.fire('pointercancel', ev(1, 40, 0));
   assert.deepEqual(got, ['cancel']); assert.equal(el.style.transform, '');
 });
+test('press with holdMs completes by holding still', async () => {
+  const el = target(), doc = target(); const got = [];
+  makePress(el, { vector: { x: 0, y: 80 }, holdMs: 60, doc, onProgress: p => got.push(p), onComplete: () => got.push('done'), onCancel: () => got.push('cancel') });
+  el.fire('pointerdown', ev(1, 0, 0));
+  await new Promise(r => setTimeout(r, 160));
+  assert.equal(got.at(-1), 'done');
+  assert.ok(!got.includes('cancel'));
+});
+test('press with holdMs released early cancels and stops its timer', async () => {
+  const el = target(), doc = target(); const got = [];
+  makePress(el, { vector: { x: 0, y: 80 }, holdMs: 200, doc, onComplete: () => got.push('done'), onCancel: () => got.push('cancel') });
+  el.fire('pointerdown', ev(1, 0, 0));
+  await new Promise(r => setTimeout(r, 40));
+  el.fire('pointerup', ev(1, 0, 0));
+  await new Promise(r => setTimeout(r, 260));
+  assert.deepEqual(got, ['cancel']);
+});

@@ -49,13 +49,13 @@ export const R02 = {
       await dragTo(ctx, film, slot, { radius: 40 });
       ctx.feel('snap_guide'); film.remove(); slot.remove();
     } },
-    { id: 'lay', prompt: 'Press it down gently', async mount(s, ctx) {
+    { id: 'lay', prompt: 'Press and hold to lay it down', async mount(s, ctx) {
       const holder = draw(ctx);
       const f = pad(ctx, holder, 'film-press', '');
-      await push(ctx, f, { x: 0, y: 70 }, { follow: 0.12, release: 'battery_seat' });
+      await push(ctx, f, { x: 0, y: 70 }, { follow: 0.12, release: 'battery_seat', holdMs: 900 });
       f.classList.add('laid');
     } },
-    { id: 'smooth', prompt: 'Smooth out the bubbles', async mount(s, ctx) {
+    { id: 'smooth', prompt: 'Run your finger over each bubble', async mount(s, ctx) {
       const holder = draw(ctx);
       const spots = [[34, 36], [64, 40], [48, 56], [30, 66], [68, 68]];
       const p = pad(ctx, holder, 'film-press laid', spots.map(([x, y]) => `<i class="bubble" style="left:${x}%;top:${y}%"></i>`).join(''));

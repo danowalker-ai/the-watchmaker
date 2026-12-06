@@ -51,18 +51,27 @@ function guard(el, doc, { begin, move, end, cancel }) {
  * Press-and-push: progress 0..1 grows as the finger travels along `vector` (px, screen space).
  * onStart(), onProgress(p), onComplete(), onCancel().
  */
-export function makePress(el, { vector = { x: 0, y: -80 }, onStart, onProgress, onComplete, onCancel, doc = globalThis.document } = {}) {
-  let start = null, done = false;
+export function makePress(el, { vector = { x: 0, y: -80 }, holdMs = 0, onStart, onProgress, onComplete, onCancel, doc = globalThis.document } = {}) {
+  // Progress comes from pushing along `vector`, or (when holdMs is set) from simply holding still.
+  let start = null, done = false, t0 = 0, timer = null, distP = 0;
+  const stopTimer = () => { if (timer) { clearInterval(timer); timer = null; } };
+  const report = () => {
+    if (done) return;
+    const p = Math.max(distP, holdMs ? Math.min(1, (Date.now() - t0) / holdMs) : 0);
+    onProgress?.(p);
+    if (p >= 1) { done = true; stopTimer(); onComplete?.(); }
+  };
   return guard(el, doc, {
-    begin(e) { start = { x: e.clientX, y: e.clientY }; done = false; onStart?.(); },
-    move(e) {
-      if (done) return;
-      const p = progressAlong(start, { x: start.x + vector.x, y: start.y + vector.y }, { x: e.clientX, y: e.clientY });
-      onProgress?.(p);
-      if (p >= 1) { done = true; onComplete?.(); }
+    begin(e) {
+      start = { x: e.clientX, y: e.clientY }; done = false; distP = 0; t0 = Date.now(); onStart?.();
+      if (holdMs) timer = setInterval(report, 16);
     },
-    end() { if (!done) onCancel?.(); },
-    cancel() { if (!done) onCancel?.(); },
+    move(e) {
+      distP = progressAlong(start, { x: start.x + vector.x, y: start.y + vector.y }, { x: e.clientX, y: e.clientY });
+      report();
+    },
+    end() { stopTimer(); if (!done) onCancel?.(); },
+    cancel() { stopTimer(); if (!done) onCancel?.(); },
   });
 }
 

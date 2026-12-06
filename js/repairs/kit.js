@@ -25,12 +25,12 @@ export const pointOf = (holder, x, y) => svgPoint(holder.querySelector('svg'), x
  * buildName (continuous pattern), release (moment on completion), sound, delicate (duck music).
  */
 export function push(ctx, el, vector, opts = {}) {
-  const { move = el, follow = 0.4, ticks = [], buildName = 'press_build', release, sound, delicate = false } = opts;
+  const { move = el, follow = 0.4, ticks = [], buildName = 'press_build', release, sound, delicate = false, holdMs = 0 } = opts;
   return new Promise(resolve => {
     let id = null, passed = new Set();
     const reset = () => { move.style.transition = 'transform 220ms ease-out'; move.style.transform = ''; };
     const g = ctx.makePress(el, {
-      vector,
+      vector, holdMs,
       onStart() {
         ctx.feel('press_begin'); if (delicate) ctx.duck(true);
         id = ctx.feelStart(buildName); ctx.feelUpdate(id, 0.35, 0);
@@ -38,7 +38,7 @@ export function push(ctx, el, vector, opts = {}) {
       },
       onProgress(p) {
         ctx.feelUpdate(id, 0.35 + p * 0.65, p * 0.3);
-        move.style.transform = `translate(${vector.x * p * follow}px, ${vector.y * p * follow}px)`;
+        move.style.transform = holdMs ? `scale(${1 - p * 0.04})` : `translate(${vector.x * p * follow}px, ${vector.y * p * follow}px)`;
         ticks.forEach((t, i) => { if (p >= t && !passed.has(i)) { passed.add(i); ctx.feel('snap_guide'); } });
       },
       onComplete() {

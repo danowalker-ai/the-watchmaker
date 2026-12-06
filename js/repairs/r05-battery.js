@@ -58,10 +58,10 @@ export const R05 = {
       cb.remove(); slot.remove();
       draw(ctx, {});
       ctx.feel('snap_guide');
-      ctx.bench.prompt('Take the press and close it firmly');
+      ctx.bench.prompt('Take the press, then press and hold to close it');
       await pickTool(ctx, 'case_press');
       const pad = placeAt(ctx, h('<div class="press-pad" aria-label="Press"></div>'), c);
-      await push(ctx, pad, { x: 0, y: 80 }, { follow: 0.1, release: 'caseback_close', sound: 'Case_press', delicate: true });
+      await push(ctx, pad, { x: 0, y: 80 }, { follow: 0.1, release: 'caseback_close', sound: 'Case_press', delicate: true, holdMs: 1100 });
       pad.remove(); ctx.bench.tools([]);
     } },
     { id: 'watch_start', prompt: 'Turn it over', async mount(s, ctx) {

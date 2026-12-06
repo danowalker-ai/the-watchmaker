@@ -80,7 +80,7 @@ REPAIR_SCRIPTS = {
             ('drag', '.keeper', 0, 110)],
     'r02': [('click', '[data-tool-slot=cloth]'), ('scrub', '.scrub-pad'),
             ('click', '[data-tool-slot=blower]'), ('click', '[data-tool-slot=blower]'), ('click', '[data-tool-slot=blower]'),
-            ('dragto', '.film', '.film-slot'), ('drag', '.film-press', 0, 80), ('sweep', '.bubble')],
+            ('dragto', '.film', '.film-slot'), ('hold', '.film-press', 1300), ('sweep', '.bubble')],
     'r03': [('click', '[data-part=link][data-run=bottom][data-i="4"]'), ('click', '[data-part=link][data-run=bottom][data-i="5"]'),
             ('click', '[data-tool-slot=pin_pusher]'),
             ('drag', '[data-part=pin][data-i="4"]', 100, 0), ('drag', '[data-part=pin][data-i="5"]', 100, 0),
@@ -94,7 +94,7 @@ REPAIR_SCRIPTS = {
     'r05': [('click', '[data-part=notch]'), ('click', '[data-tool-slot=case_knife]'), ('drag', '[data-part=notch]', 50, -70),
             ('click', '[data-part=battery]'), ('click', '[data-choice=SR920]'), ('click', '[data-choice=SR626]'),
             ('scrub', '.gasket-pad'), ('dragto', '.loose-caseback', '.caseback-slot'),
-            ('click', '[data-tool-slot=case_press]'), ('drag', '.press-pad', 0, 90)],
+            ('click', '[data-tool-slot=case_press]'), ('hold', '.press-pad', 1500)],
 }
 
 def scrub(pg, sel):
@@ -122,6 +122,8 @@ def run_actions(pg, actions, rid=None):
         elif act[0] == 'dragto': drag(pg, act[1], to=act[2])
         elif act[0] == 'click': pg.click(act[1]); pg.wait_for_timeout(450)
         elif act[0] == 'scrub': scrub(pg, act[1])
+        elif act[0] == 'hold':
+            x, y = center_of(pg, act[1]); pg.mouse.move(x, y); pg.mouse.down(); pg.wait_for_timeout(act[2]); pg.mouse.up(); pg.wait_for_timeout(450)
         elif act[0] == 'sweep': sweep(pg, act[1])
 
 def repair(p, base, rid):
