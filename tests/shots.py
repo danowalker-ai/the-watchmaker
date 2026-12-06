@@ -40,10 +40,15 @@ def loop(p, base, size=(390, 844), tag='13'):
         pg.screenshot(path=os.path.join(OUT, f'loop-{tag}-{n}.png'))
         bad.extend(f'{n}: {b}' for b in pg.evaluate(CHECK_JS))
     shot('00-chooser')
-    pg.click('[data-desk=english] img'); pg.wait_for_timeout(1000); shot('01a-zoom-english')
-    pg.mouse.click(10, size[1] - 60); pg.wait_for_timeout(1000)   # tap empty space: back out
-    assert pg.locator('.chooser.zoomed').count() == 0, 'did not zoom back out'
-    pg.click('[data-desk=swiss] img'); pg.wait_for_timeout(1000); shot('01-chooser-swiss')
+    assert pg.locator('.chooser.selected').count() == 0, 'selected before zooming'
+    pg.click('[data-desk=english] img'); pg.wait_for_timeout(1100); shot('01a-zoom-english')
+    assert pg.locator('.desk-cell.chosen[data-desk=english]').count() == 1, 'english not selected when alone on screen'
+    others = pg.evaluate('''() => [...document.querySelectorAll('.desk-cell:not(.chosen) img')].map(i => { const r = i.getBoundingClientRect();
+      return r.right < 0 || r.left > innerWidth || r.bottom < 0 || r.top > innerHeight; })''')
+    assert all(others), f'other desks still on screen: {others}'
+    pg.mouse.click(8, size[1] // 2 - 200); pg.wait_for_timeout(1100)   # tap empty table: back out
+    assert pg.locator('.chooser.selected').count() == 0, 'did not let go of the selection'
+    pg.click('[data-desk=swiss] img'); pg.wait_for_timeout(1100); shot('01-chooser-swiss')
     assert 'Jura' in pg.inner_text('.desk-caption h3')
     pg.click('.desk-cell.chosen .begin-ring'); pg.wait_for_timeout(700); shot('02-master')
     assert 'Perret' in pg.inner_text('.letter-view')
