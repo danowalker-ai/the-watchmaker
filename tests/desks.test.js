@@ -45,3 +45,9 @@ test('ambience follows the time of day when an evening track exists', async () =
   assert.equal(ambienceFor(swiss, 21), 'Jura_Evening');
   for (const d of DESKS) if (d.ambienceEvening) assert.ok((await import('node:fs')).existsSync(`assets/audio/${d.ambienceEvening}.m4a`));
 });
+test('each workshop has its own room tone', async () => {
+  const { existsSync } = await import('node:fs');
+  const tones = DESKS.map(d => d.roomTone);
+  assert.equal(new Set(tones).size, 4);
+  for (const t of tones) assert.ok(t && existsSync(`assets/audio/${t}.m4a`), t);
+});
