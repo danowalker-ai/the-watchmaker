@@ -56,7 +56,8 @@ button { font: inherit; color: inherit; background: none; border: 0; padding: 0;
 
 /* Bench mat */
 .mat { position: absolute; inset: 0; opacity: 0; pointer-events: none; transition: opacity 500ms ease;
-  background: radial-gradient(120% 80% at 50% 40%, #2f5f55 0%, #234b43 45%, #173430 100%); }
+  background: radial-gradient(120% 80% at 50% 40%, rgba(255,255,255,.05) 0%, rgba(0,0,0,0) 45%, rgba(0,0,0,.28) 100%),
+    url('../assets/img/art/Bench_Mat.webp') center / cover, #234b43; }
 .mat::before { content: ''; position: absolute; inset: 0; opacity: .25; background:
   repeating-radial-gradient(circle at 30% 20%, rgba(255,255,255,.04) 0 1px, transparent 1px 3px); }
 .mat.on { opacity: 1; pointer-events: auto; }

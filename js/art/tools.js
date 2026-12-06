@@ -1,4 +1,7 @@
-// Bench tools, drawn in code. Each is a 120×120 SVG with data-tool on the root group.
+// Bench tools: generated photos where they exist, otherwise drawn in code. Each is a 120×120 SVG
+// with data-tool on the root group.
+import { PHOTOS, PHOTO_BASE } from './photo.js';
+const PHOTO_TOOL = { case_press: 'Tool_CasePress', case_knife: 'Tool_CaseKnife', spring_bar_tool: 'Tool_SpringBarFork', pin_pusher: 'Tool_PinPusher', tweezers: 'Tool_Tweezers', blower: 'Tool_Blower', cloth: 'Tool_Cloth', loupe: 'Tool_Loupe' };
 export const TOOL_NAMES = ['spring_bar_tool', 'pin_pusher', 'case_knife', 'case_press', 'tweezers', 'blower', 'cloth', 'loupe'];
 
 const brass = `<linearGradient id="tb" x1="0" x2="1"><stop offset="0" stop-color="#8a6a24"/><stop offset=".5" stop-color="#E8C773"/><stop offset="1" stop-color="#8a6a24"/></linearGradient>`;
@@ -17,6 +20,11 @@ const BODY = {
 };
 
 export function toolSVG(name) {
+  const ph = PHOTOS[PHOTO_TOOL[name]];
+  if (ph) {
+    const k = 110 / Math.max(ph.w, ph.h), w = ph.w * k, h = ph.h * k;
+    return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" class="tool"><g data-tool="${name}"><image href="${PHOTO_BASE}${PHOTO_TOOL[name]}.webp" x="${(120 - w) / 2}" y="${(120 - h) / 2}" width="${w}" height="${h}"/></g></svg>`;
+  }
   const body = BODY[name];
   if (!body) return '';
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120" class="tool"><defs>${brass}${steel}${wood}<filter id="tsh"><feDropShadow dx="0" dy="3" stdDeviation="3" flood-opacity=".5"/></filter></defs><g data-tool="${name}" filter="url(#tsh)">${body}</g></svg>`;

@@ -1,6 +1,8 @@
 // Code-drawn fictional watches. Returns SVG markup strings; every part a repair touches
 // carries data-part (and an invisible hit area of at least 44 px at 1:1 display scale).
 // viewBox is 0 0 300 560: the watch sits upright with straps running off the top and bottom.
+// Where generated photo art exists (photo.js) it replaces the drawn case, dial, hands and backs.
+import { photoCircle, photoHand, photoBox, PHOTOS, has, PHOTO_BASE } from './photo.js';
 
 export const PART_NAMES = ['case', 'crown', 'dial', 'screen', 'seconds_hand', 'band', 'release_button', 'strap',
   'spring_bar', 'lug', 'link', 'pin', 'clasp', 'caseback', 'notch', 'movement', 'battery', 'gasket'];
@@ -106,7 +108,14 @@ function smartFront(spec, opts) {
   let out = '';
   if (on('top')) out += part('band', strapPiece('top', kind, 66, 0, CY - 70), ' data-end="top"');
   if (on('bottom')) out += part('band', strapPiece('bottom', kind, 66, CY + 70, H), ' data-end="bottom"');
-  if (round) {
+  if (round && has('Head_SmartRound_Front')) {
+    out += part('case', photoCircle('Head_SmartRound_Front', CX, CY, 96));
+    out += part('screen', `<circle cx="${CX}" cy="${CY}" r="84" fill="transparent"/>${screenFace(round)}`);
+  } else if (!round && has('Head_SmartRect_Front')) {
+    const p = PHOTOS.Head_SmartRect_Front;
+    out += part('case', photoBox('Head_SmartRect_Front', { x: p.sx, y: p.sy, w: p.sw, h: p.sh }, CX - 72, CY - 90, 144, 180));
+    out += part('screen', `<rect x="${CX - 72}" y="${CY - 90}" width="144" height="180" rx="36" fill="transparent"/>${screenFace(round)}`);
+  } else if (round) {
     out += part('case', `<circle cx="${CX}" cy="${CY}" r="96" fill="url(#m${uid})"/><rect x="${CX + 92}" y="${CY - 14}" width="10" height="28" rx="4" fill="url(#m${uid})"/>`);
     out += part('screen', `<circle cx="${CX}" cy="${CY}" r="84" fill="#05080a"/>${screenFace(round)}`);
   } else {
@@ -138,7 +147,8 @@ function roundFront(spec, opts) {
     if (on('top')) out += part('strap', strapPiece('top', kind, sw, 0, CY - r * 0.78 - 26), ' data-end="top"');
     if (on('bottom')) out += part('strap', strapPiece('bottom', kind, sw, CY + r * 0.78 + 26, H), ' data-end="bottom"');
   }
-  out += roundCase(spec, r);
+  const photoDress = spec.type === 'dress' && has('Head_Dress_Front');
+  out += photoDress ? part('case', photoCircle('Head_Dress_Front', CX, CY, r + 2)) : roundCase(spec, r);
   if (spec.type !== 'steel') {
     const sb = opts.springBars || {};
     for (const [end, y] of [['top', CY - r * 0.78 - 20], ['bottom', CY + r * 0.78 + 20]]) {
@@ -146,7 +156,10 @@ function roundFront(spec, opts) {
       out += part('spring_bar', hit(CX - 30, y - 4, 60, 8) + `<rect x="${CX - r * 0.62 - 2}" y="${y - 2.5}" width="${r * 1.24 + 4}" height="5" rx="2.5" fill="#d0d5d7" stroke="#6f797c" stroke-width=".8"/>`, ` data-end="${end}"`);
     }
   }
-  out += dialFor(spec, r);
+  if (photoDress) {
+    out += photoHand('Hands_Dress_Hour', CX, CY, r * 0.5, -55) + photoHand('Hands_Dress_Minute', CX, CY, r * 0.78, 54)
+      + part('seconds_hand', `<g class="sec" style="transform-origin:${CX}px ${CY}px">${photoHand('Hands_Dress_Seconds', CX, CY, r * 0.82, 0)}</g>`);
+  } else out += dialFor(spec, r);
   out += `<circle cx="${CX - r * 0.35}" cy="${CY - r * 0.4}" r="${r * 0.5}" fill="#fff" opacity=".07"/>`; // crystal glint
   if (spec.condition === 'patinated') out += `<circle cx="${CX}" cy="${CY}" r="${r}" fill="#B58E47" opacity=".08"/>`;
   return out;
@@ -156,13 +169,17 @@ function dressBack(spec, opts) {
   const r = 62;
   let out = roundCase(spec, r).replace('data-part="crown"', 'data-part="crown" transform="scale(-1 1) translate(-300 0)"');
   if (opts.caseback === 'removed') {
-    out += part('movement', `<circle cx="${CX}" cy="${CY}" r="${r}" fill="#cfd3d1"/><circle cx="${CX}" cy="${CY}" r="${r - 6}" fill="none" stroke="#9aa19f" stroke-dasharray="2 3"/>`
+    if (has('Back_Dress_Open')) out += part('movement', photoCircle('Back_Dress_Open', CX, CY, r + 8));
+    else out += part('movement', `<circle cx="${CX}" cy="${CY}" r="${r}" fill="#cfd3d1"/><circle cx="${CX}" cy="${CY}" r="${r - 6}" fill="none" stroke="#9aa19f" stroke-dasharray="2 3"/>`
       + `<circle cx="${CX + 26}" cy="${CY + 30}" r="5" fill="#A4483A"/><circle cx="${CX - 30}" cy="${CY + 26}" r="3" fill="#b9c0c3" stroke="#6f797c"/><circle cx="${CX - 34}" cy="${CY - 22}" r="3" fill="#b9c0c3" stroke="#6f797c"/>`
       + `<text x="${CX - 12}" y="${CY + 44}" font-family="Georgia, serif" font-size="6" fill="#5d5b57">VÉREL Q-12 · NO JEWELS</text>`);
-    if (opts.battery !== 'removed') out += part('battery', hit(CX - 22, CY - 34, 44, 44) + `<circle cx="${CX}" cy="${CY - 12}" r="20" fill="url(#bat${uid})" stroke="#6f797c"/><text x="${CX}" y="${CY - 9}" text-anchor="middle" font-family="'Avenir Next', sans-serif" font-size="8" fill="#3d4347">${opts.batteryLabel || 'SR626'}</text><defs><radialGradient id="bat${uid}"><stop offset="0" stop-color="#f3f5f6"/><stop offset="1" stop-color="#a9b2b5"/></radialGradient></defs>`);
+    if (opts.battery !== 'removed' && has('Battery_Cell')) out += part('battery', hit(CX - 22, CY - 34, 44, 44) + photoCircle('Battery_Cell', CX, CY - 12, 20));
+    else if (opts.battery !== 'removed') out += part('battery', hit(CX - 22, CY - 34, 44, 44) + `<circle cx="${CX}" cy="${CY - 12}" r="20" fill="url(#bat${uid})" stroke="#6f797c"/><text x="${CX}" y="${CY - 9}" text-anchor="middle" font-family="'Avenir Next', sans-serif" font-size="8" fill="#3d4347">${opts.batteryLabel || 'SR626'}</text><defs><radialGradient id="bat${uid}"><stop offset="0" stop-color="#f3f5f6"/><stop offset="1" stop-color="#a9b2b5"/></radialGradient></defs>`);
     if (opts.gasket !== 'removed') out += part('gasket', `<circle cx="${CX}" cy="${CY}" r="${r + 3}" fill="none" stroke="${opts.gasketDry ? '#3a3330' : '#1c1a19'}" stroke-width="4" opacity=".9"/>`);
   } else {
-    out += part('caseback', `<circle cx="${CX}" cy="${CY}" r="${r + 4}" fill="url(#m${uid})"/><circle cx="${CX}" cy="${CY}" r="${r - 14}" fill="none" stroke="#000" stroke-opacity=".15"/><text x="${CX}" y="${CY + 4}" text-anchor="middle" font-family="'Iowan Old Style', Georgia, serif" font-size="9" letter-spacing="1.2" fill="#5B1F28" opacity=".7">MAISON VÉREL</text>`);
+    out += part('caseback', has('Back_Dress_Closed')
+      ? photoCircle('Back_Dress_Closed', CX, CY, r + 4)
+      : `<circle cx="${CX}" cy="${CY}" r="${r + 4}" fill="url(#m${uid})"/><circle cx="${CX}" cy="${CY}" r="${r - 14}" fill="none" stroke="#000" stroke-opacity=".15"/><text x="${CX}" y="${CY + 4}" text-anchor="middle" font-family="'Iowan Old Style', Georgia, serif" font-size="9" letter-spacing="1.2" fill="#5B1F28" opacity=".7">MAISON VÉREL</text>`);
     out += part('notch', hit(CX + r - 18, CY - r + 2, 30, 30) + `<path d="M ${CX + r * 0.7} ${CY - r * 0.72} l 7 -3 l 2 6 z" fill="#3d3324"/>`);
   }
   return out;
@@ -178,7 +195,8 @@ export function bandPieceSVG(kind, end, width = 66, length = 190) {
 export function casebackSVG(spec) {
   uid++;
   return `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 160" width="160" height="160"><defs>${metal('m' + uid, spec.case)}</defs>`
-    + part('caseback', `<circle cx="80" cy="80" r="66" fill="url(#m${uid})"/><circle cx="80" cy="80" r="52" fill="none" stroke="#000" stroke-opacity=".15"/><circle cx="80" cy="80" r="62" fill="none" stroke="#1c1a19" stroke-width="3" opacity=".25"/>`)
+    + part('caseback', spec.type === 'dress' && has('Caseback_Dress_Loose') ? photoCircle('Caseback_Dress_Loose', 80, 80, 66)
+      : `<circle cx="80" cy="80" r="66" fill="url(#m${uid})"/><circle cx="80" cy="80" r="52" fill="none" stroke="#000" stroke-opacity=".15"/><circle cx="80" cy="80" r="62" fill="none" stroke="#1c1a19" stroke-width="3" opacity=".25"/>`)
     + `</svg>`;
 }
 
@@ -192,7 +210,9 @@ export function watchSVG(spec, opts = {}) {
   const view = opts.view || 'front';
   let body;
   if (spec.type === 'smart_rect' || spec.type === 'smart_round') body = view === 'back'
-    ? part('case', `<rect x="${CX - 82}" y="${CY - 100}" width="164" height="200" rx="44" fill="url(#m${uid})"/><circle cx="${CX}" cy="${CY}" r="40" fill="#0b0e10" opacity=".85"/>`) : smartFront(spec, opts);
+    ? part('case', spec.type === 'smart_rect' && has('Head_SmartRect_Back')
+      ? photoBox('Head_SmartRect_Back', { x: PHOTOS.Head_SmartRect_Back.bx, y: PHOTOS.Head_SmartRect_Back.by, w: PHOTOS.Head_SmartRect_Back.bw, h: PHOTOS.Head_SmartRect_Back.bh }, CX - 82, CY - 100, 164, 200)
+      : `<rect x="${CX - 82}" y="${CY - 100}" width="164" height="200" rx="44" fill="url(#m${uid})"/><circle cx="${CX}" cy="${CY}" r="40" fill="#0b0e10" opacity=".85"/>`) : smartFront(spec, opts);
   else if (view === 'back' && spec.type === 'dress') body = dressBack(spec, opts);
   else if (view === 'back') body = roundCase(spec, spec.type === 'field' ? 74 : 68) + part('caseback', `<circle cx="${CX}" cy="${CY}" r="66" fill="url(#m${uid})"/><text x="${CX}" y="${CY + 4}" text-anchor="middle" font-family="Georgia, serif" font-size="9" fill="#3d4347">${spec.engraving ? esc(spec.engraving) : ''}</text>`);
   else body = roundFront(spec, opts);

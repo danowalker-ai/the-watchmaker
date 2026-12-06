@@ -56,3 +56,22 @@ test('user text is escaped', () => {
   assert.ok(!letterHTML(j).includes('<b>x</b>'));
   assert.ok(letterHTML(j).includes('a &lt; b &amp; c'));
 });
+test('photo parts are used where the art exists, with the same part names', async () => {
+  const { PHOTOS } = await import('../js/art/photo.js');
+  const { existsSync } = await import('node:fs');
+  for (const n of Object.keys(PHOTOS)) assert.ok(existsSync(`assets/img/art/${n}.webp`), n);
+  const dress = JOBS[4].watch;
+  const front = watchSVG(dress);
+  assert.match(front, /Head_Dress_Front\.webp/); assert.match(front, /Hands_Dress_Seconds\.webp/);
+  for (const p of ['case', 'strap', 'seconds_hand']) assert.ok(parts(front).has(p), p);
+  assert.match(watchSVG(dress, { view: 'back' }), /Back_Dress_Closed\.webp/);
+  const open = watchSVG(dress, { view: 'back', caseback: 'removed' });
+  assert.match(open, /Back_Dress_Open\.webp/); assert.match(open, /Battery_Cell\.webp/);
+  for (const p of ['movement', 'battery', 'gasket']) assert.ok(parts(open).has(p), p);
+  assert.ok(!/Battery_Cell/.test(watchSVG(dress, { view: 'back', caseback: 'removed', battery: 'removed' })));
+  assert.match(casebackSVG(dress), /Caseback_Dress_Loose\.webp/);
+  assert.match(watchSVG(JOBS[0].watch), /Head_SmartRect_Front\.webp/);
+  assert.match(watchSVG(JOBS[1].watch), /Head_SmartRound_Front\.webp/);
+  assert.match(toolSVG('case_press'), /Tool_CasePress\.webp/);
+  assert.ok(!/Head_Field/.test(watchSVG(JOBS[3].watch)), 'field watch keeps its drawing until art arrives');
+});
